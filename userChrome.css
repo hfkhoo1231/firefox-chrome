@@ -3,7 +3,7 @@
 /* Permanent Argon Compact (one-line) layout — no extension needed */
 #main-window #navigator-toolbox #urlbar-container {
   flex: 0 0 auto !important;
-  width: clamp(200px, 20vw, 560px) !important;
+  width: clamp(200px, 15vw, 560px) !important;
 }
 #main-window #navigator-toolbox #nav-bar-customization-target {
   flex: 1 1 auto !important;
@@ -40,4 +40,33 @@
   position: fixed !important;
   top: 0 !important;
   right: 0 !important;
+}
+
+/* Dynamic window-button spacing for Linux, macOS, and native titlebars */
+:root:not([customtitlebar]) {
+  --h-caption-width: 0px;
+}
+@media (-moz-platform: linux) {
+  :root {
+    --h-btn-min: 0;
+    --h-btn-max: 0;
+    --h-btn-close: 0;
+    --h-caption-width: calc((var(--h-btn-min) + var(--h-btn-max) + var(--h-btn-close)) * 36px);
+  }
+  @media (-moz-gtk-csd-minimize-button) { :root { --h-btn-min: 1; } }
+  @media (-moz-gtk-csd-maximize-button) { :root { --h-btn-max: 1; } }
+  @media (-moz-gtk-csd-close-button)    { :root { --h-btn-close: 1; } }
+  #TabsToolbar .titlebar-button { width: 36px !important; }
+}
+@media (-moz-platform: macos) {
+  :root { --h-caption-width: 72px; }
+}
+@media (-moz-platform: macos), (-moz-gtk-csd-reversed-placement) {
+  #main-window #navigator-toolbox #nav-bar {
+    padding: 0 5px 0 calc(var(--h-caption-width) + 5px) !important;
+  }
+  #main-window #TabsToolbar .titlebar-buttonbox-container {
+    left: 0 !important;
+    right: auto !important;
+  }
 }
