@@ -1,0 +1,43 @@
+@import "argon.css";
+
+/* Permanent Argon Compact (one-line) layout — no extension needed */
+#main-window #navigator-toolbox #urlbar-container {
+  flex: 0 0 auto !important;
+  width: clamp(200px, 20vw, 560px) !important;
+}
+#main-window #navigator-toolbox #nav-bar-customization-target {
+  flex: 1 1 auto !important;
+}
+#main-window #navigator-toolbox #vertical-spacer {
+  display: flex !important;
+  visibility: visible !important;
+  flex: 1 1 0 !important;
+  order: 1 !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  width: auto !important;
+  align-self: stretch !important;
+  anchor-name: --h-tab-slot;
+}
+#main-window #navigator-toolbox #TabsToolbar {
+  position: absolute !important;
+  position-anchor: --h-tab-slot;
+  left: anchor(left) !important;
+  right: anchor(right) !important;
+  top: anchor(top) !important;
+  bottom: anchor(bottom) !important;
+  min-height: var(--h-bar) !important;
+  max-height: none !important;
+  align-items: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  z-index: 1 !important;
+}
+#main-window #navigator-toolbox #TabsToolbar-customization-target {
+  visibility: visible !important;
+}
+#main-window #TabsToolbar .titlebar-buttonbox-container {
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+}

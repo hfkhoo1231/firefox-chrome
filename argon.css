@@ -1,0 +1,1369 @@
+/* ==========================================================================
+   Argon  -  https://github.com/rs4t/argon-firefox  (formerly Argon)
+   A calm, clean Firefox theme: Helium's look as the base, with my own
+   touches from Latin Accent Plus and Zen-Nebula on top.
+
+   Layout, sizes and colours copy Helium's "Dynamic" layout
+   (https://github.com/imputnet/helium, GPL-3.0):
+     Row 1:  <- -> reload [   address bar (centred)   ] + ext... puzzle ⋮  _ □ x
+     Row 2:  tabs (only shown when 2+ tabs are open)
+   Values were measured from a running Helium 0.21 window and checked
+   against Helium's source patches (layout-constants, color-scheme, tabs,
+   progress-bar, infobar, find-bar).
+
+   Accent colour, bookmarks-bar reveal, fullscreen pill and the animations
+   come from Latin Accent Plus (https://github.com/rs4t/latin-accent-plus).
+   ========================================================================== */
+
+/* ---------- Tweak these ---------- */
+:root {
+  --h-pad: 3px;              /* kHeliumBasePadding */
+  --h-bar: 28px;             /* address bar, buttons and tabs are all 28px tall */
+  --h-radius: 8px;           /* address bar, tabs, page corners */
+  --h-tab-slot: 201px;       /* tab pitch; background is 197px with a 4px gap */
+  --h-caption-width: 108px;  /* Windows minimise / maximise / close: 3 x 36px */
+  --h-url-font: 14px;
+  --h-tab-font: 12px;
+}
+
+/* ---------- Colours: light (Helium light palette from source) ---------- */
+:root {
+  --h-frame: #ffffff;
+  --h-field: #ededed;
+  --h-field-hover: #e6e6e6;
+  --h-tab-hover: #f7f7f7;
+  --h-popup: #ffffff;
+  --h-fg: #1a1c1c;
+  --h-fg2: #444747;
+  --h-icon: #444747;
+  --h-divider: #d5d5d5;
+  --h-content-border: #e8e8e8;
+  --h-hover: rgba(0, 0, 0, .06);
+  --h-focus: #3551d2;
+}
+
+/* ---------- Colours: dark (measured pixel-exact from Helium) ---------- */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --h-frame: #1e2020;
+    --h-field: #343636;
+    --h-field-hover: #3a3c3c;
+    --h-tab-hover: #282a2a;          /* active tab colour at 45% */
+    --h-popup: #242626;
+    --h-fg: #e3e2e2;
+    --h-fg2: #c6c6c6;
+    --h-icon: #c6c6c6;
+    --h-divider: #5d5e5f;
+    --h-content-border: #353737;
+    --h-hover: rgba(255, 255, 255, .08);
+    --h-focus: #bac3ff;
+  }
+}
+
+/* ---------- Feed the colours into Firefox's own variables ---------- */
+:root {
+  --toolbar-bgcolor: var(--h-frame) !important;
+  --toolbar-color: var(--h-fg) !important;
+  --toolbar-field-background-color: var(--h-field) !important;
+  --toolbar-field-focus-background-color: var(--h-field) !important;
+  --toolbar-field-color: var(--h-fg) !important;
+  --toolbar-field-focus-color: var(--h-fg) !important;
+  --toolbar-field-border-color: transparent !important;
+  --toolbar-field-focus-border-color: var(--h-focus) !important;
+  --tab-selected-bgcolor: var(--h-field) !important;
+  --tab-selected-textcolor: var(--h-fg) !important;
+  --tab-hover-background-color: var(--h-tab-hover) !important;
+  --tab-selected-shadow: none !important;
+  --tab-selected-outline-color: transparent !important;
+  --focus-outline-color: var(--h-focus) !important;
+  --toolbarbutton-hover-background: var(--h-hover) !important;
+  --toolbarbutton-active-background: var(--h-hover) !important;
+  --toolbarbutton-border-radius: 6px !important;
+  --toolbarbutton-outer-padding: 1px !important;
+  --toolbarbutton-inner-padding: 6px !important;   /* 16px icon + 12px = 28px */
+  --toolbarbutton-icon-fill: var(--h-icon) !important;
+  --lwt-accent-color: var(--h-frame) !important;
+  --lwt-text-color: var(--h-fg) !important;
+  --toolbox-background-image: none !important;
+  --chrome-content-separator-color: transparent !important;
+  --arrowpanel-background: var(--h-popup) !important;
+  --arrowpanel-color: var(--h-fg) !important;
+  --arrowpanel-border-color: var(--h-content-border) !important;
+  --arrowpanel-border-radius: var(--h-radius) !important;
+  --panel-border-radius: var(--h-radius) !important;
+  --urlbar-min-height: var(--h-bar) !important;
+  --urlbar-height: var(--h-bar) !important;
+  --urlbar-container-height: calc(var(--h-bar) + 2 * var(--h-pad)) !important;
+  --urlbar-box-background-color: transparent !important;
+  --tab-min-height: var(--h-bar) !important;
+  --tab-block-margin: 0px !important;
+  --tab-border-radius: var(--h-radius) !important;
+}
+
+/* ==========================================================================
+   Layout
+   ========================================================================== */
+#navigator-toolbox {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  background: var(--h-frame) !important;
+  border-bottom: none !important;
+}
+#toolbar-menubar { order: 0 !important; }
+#toolbar-menubar[autohide="true"][inactive] { display: none !important; }
+#nav-bar         { order: 1 !important; }
+#TabsToolbar     { order: 2 !important; }
+#PersonalToolbar { order: 3 !important; }
+#navigator-toolbox > toolbar[collapsed="true"]:not(#TabsToolbar) { display: none !important; }
+
+#nav-bar, #TabsToolbar {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+/* Row 1: 3px above and below the 28px controls, room on the right for the window buttons */
+#nav-bar {
+  min-height: calc(var(--h-bar) + 2 * var(--h-pad)) !important;
+  max-height: calc(var(--h-bar) + 2 * var(--h-pad)) !important;
+  padding: 0 calc(var(--h-caption-width) + 5px) 0 5px !important;   /* ⋮ ends 5px before the window buttons */
+  -moz-window-dragging: drag !important;
+}
+/* Helium buttons: 28x28, 30.5px apart */
+#nav-bar .toolbarbutton-1 {
+  padding: 0 !important;
+  margin: 0 1.25px !important;
+}
+#nav-bar .toolbarbutton-1 > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
+  width: var(--h-bar) !important;
+  height: var(--h-bar) !important;
+  padding: 6px !important;
+  border-radius: 6px !important;
+}
+#nav-bar .toolbarbutton-1:not([disabled]):hover > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
+  background: var(--h-hover) !important;
+}
+/* Plain "+" like Helium's new-tab button */
+#new-tab-button {
+  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67' fill='%23444747'%3E%3Cpath d='M440.39-440.39H185.87v-79.22h254.52V-774.7h79.22v255.09H774.7v79.22H519.61v254.52h-79.22v-254.52Z'/%3E%3C/svg%3E") !important;
+}
+@media (prefers-color-scheme: dark) {
+  #new-tab-button {
+    list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67' fill='%23c6c6c6'%3E%3Cpath d='M440.39-440.39H185.87v-79.22h254.52V-774.7h79.22v255.09H774.7v79.22H519.61v254.52h-79.22v-254.52Z'/%3E%3C/svg%3E") !important;
+  }
+}
+#nav-bar :is(toolbarbutton, #urlbar-container, toolbaritem, #urlbar),
+#PanelUI-button { -moz-window-dragging: no-drag !important; }
+#vertical-spacer, #nav-bar .titlebar-buttonbox-container, .titlebar-spacer { display: none !important; }
+
+/* Pinned extension icons sit before the puzzle button, like Helium */
+#nav-bar-customization-target > #downloads-button        { order: 98 !important; }
+#nav-bar-customization-target > #unified-extensions-button { order: 99 !important; }
+
+/* Row 2: tabs. 0px above (row 1 already has 3px), 3px below */
+#TabsToolbar {
+  min-height: calc(var(--h-bar) + var(--h-pad)) !important;
+  padding: 0 var(--h-pad) var(--h-pad) 2.5px !important;
+}
+/* Globe for pages without a favicon, like Helium */
+.tabbrowser-tab:not([image], [busy], [pending]) .tab-icon-image {
+  display: block !important;
+  content: url("chrome://global/skin/icons/defaultFavicon.svg") !important;
+  -moz-context-properties: fill !important;
+  fill: var(--h-fg2) !important;
+}
+#TabsToolbar-customization-target { min-height: var(--h-bar) !important; }
+
+/* Dynamic layout: hide the tab row while only one tab is open */
+:root:not(:has(#tabbrowser-tabs .tabbrowser-tab:not([hidden]) ~ .tabbrowser-tab:not([hidden]))) #TabsToolbar {
+  min-height: 0 !important;
+  max-height: 0 !important;
+  padding: 0 !important;
+}
+:root:not(:has(#tabbrowser-tabs .tabbrowser-tab:not([hidden]) ~ .tabbrowser-tab:not([hidden]))) #TabsToolbar-customization-target {
+  visibility: hidden !important;
+}
+
+/* Window buttons pinned to the top-right corner of row 1 */
+#TabsToolbar .titlebar-buttonbox-container {
+  position: absolute !important;
+  top: 0 !important; right: 0 !important;
+  height: calc(var(--h-bar) + 2 * var(--h-pad)) !important;
+  visibility: visible !important;
+  z-index: 2 !important;
+}
+/* Compact window buttons: 36px wide, and the hover is a rounded square like
+   the toolbar buttons instead of a full-height block. The button itself still
+   reaches the window edge, so the very corner still closes the window.
+   Firefox draws the symbols with the Segoe Fluent Icons font in ::before. */
+.titlebar-button {
+  background: transparent !important;
+  padding: 0 !important;
+  width: calc(var(--h-caption-width) / 3) !important;
+  justify-content: center !important;
+  align-items: center !important;
+  color: var(--h-fg2) !important;
+}
+.titlebar-button::before {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  width: var(--h-bar) !important;
+  height: var(--h-bar) !important;
+  border-radius: var(--h-radius) !important;
+}
+.titlebar-button:hover::before { background: var(--h-hover) !important; color: var(--h-accent) !important; }
+.titlebar-close:hover::before  { background: #c42b1c !important; color: #fff !important; }
+
+/* Hide things Helium doesn't show */
+#alltabs-button, #firefox-view-button, #ipprotection-button, #sidebar-button,
+#tabs-newtab-button { display: none !important; }
+/* Customize mode points its overflow box at this button, so keep it there */
+:root:not([customizing]) #nav-bar-overflow-button:not([overflowedItems]) { display: none !important; }
+
+/* ---------- Toolbar buttons ---------- */
+toolbar .toolbarbutton-1 { fill: var(--h-icon) !important; }
+#nav-bar .toolbarbutton-1 { margin-inline: 1px !important; }
+#back-button[disabled], #forward-button[disabled] { opacity: .4 !important; }
+
+/* Helium's three-dot menu */
+#PanelUI-button { margin: 0 !important; padding: 0 !important; border: none !important; }
+#PanelUI-menu-button {
+  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67' fill='%23444747'%3E%3Cpath d='M480.28-140.78q-22.54 0-38.52-15.97-15.98-15.97-15.98-38.39 0-21.89 15.93-38.27 15.93-16.37 38.29-16.37 22.83 0 38.52 16.44 15.7 16.45 15.7 38.52 0 22.08-15.7 38.06-15.7 15.98-38.24 15.98Zm0-285q-22.54 0-38.52-15.93-15.98-15.93-15.98-38.29 0-22.83 15.93-38.52 15.93-15.7 38.29-15.7 22.83 0 38.52 15.7 15.7 15.7 15.7 38.24 0 22.54-15.7 38.52-15.7 15.98-38.24 15.98Zm0-284.44q-22.54 0-38.52-16.14-15.98-16.14-15.98-38.8 0-22.67 15.93-38.65 15.93-15.97 38.29-15.97 22.83 0 38.52 16.12 15.7 16.12 15.7 38.78 0 22.67-15.7 38.66-15.7 16-38.24 16Z'/%3E%3C/svg%3E") !important;
+}
+@media (prefers-color-scheme: dark) {
+  #PanelUI-menu-button {
+    list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67' fill='%23c6c6c6'%3E%3Cpath d='M480.28-140.78q-22.54 0-38.52-15.97-15.98-15.97-15.98-38.39 0-21.89 15.93-38.27 15.93-16.37 38.29-16.37 22.83 0 38.52 16.44 15.7 16.45 15.7 38.52 0 22.08-15.7 38.06-15.7 15.98-38.24 15.98Zm0-285q-22.54 0-38.52-15.93-15.98-15.93-15.98-38.29 0-22.83 15.93-38.52 15.93-15.7 38.29-15.7 22.83 0 38.52 15.7 15.7 15.7 15.7 38.24 0 22.54-15.7 38.52-15.7 15.98-38.24 15.98Zm0-284.44q-22.54 0-38.52-16.14-15.98-16.14-15.98-38.8 0-22.67 15.93-38.65 15.93-15.97 38.29-15.97 22.83 0 38.52 16.12 15.7 16.12 15.7 38.78 0 22.67-15.7 38.66-15.7 16-38.24 16Z'/%3E%3C/svg%3E") !important;
+  }
+}
+
+/* ---------- Address bar: fills the row, URL centred ---------- */
+#urlbar-container {
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 300px !important;
+  height: calc(var(--h-bar) + 2 * var(--h-pad)) !important;
+  margin-inline: 5px !important;
+  padding: 0 !important;
+}
+#urlbar {
+  height: var(--h-bar) !important;
+  min-height: var(--h-bar) !important;
+  top: 0 !important;
+}
+#urlbar-container { margin-inline-start: 7px !important; }
+
+/* Helium shows one "site info" icon on the left and only the star on the right */
+#tracking-protection-icon-container,
+#page-action-buttons > :not(#star-button-box, #urlbar-zoom-button, #reader-mode-button[readeractive], #translations-button[translationsactive]) {
+  display: none !important;
+}
+.searchmode-switcher, #urlbar-searchmode-switcher {
+  --button-background-color-muted: transparent !important;
+  --button-background-color-muted-hover: var(--h-hover) !important;
+  --button-background-color-muted-active: var(--h-hover) !important;
+  background-color: transparent !important;
+}
+.urlbar-background {
+  background: var(--h-field) !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: var(--h-radius) !important;
+}
+#urlbar:not([focused]):hover .urlbar-background { background: var(--h-field-hover) !important; }
+#urlbar[focused] .urlbar-background {
+  outline: 1.5px solid var(--h-focus) !important;
+  outline-offset: -1.5px !important;
+}
+#urlbar[open] .urlbar-background {
+  background: var(--h-popup) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .3) !important;
+}
+#urlbar { color: var(--h-fg) !important; font-size: var(--h-url-font) !important; }
+.urlbar-input-container { padding-block: 0 !important; height: var(--h-bar) !important; }
+.urlbar-input::placeholder { color: transparent !important; }   /* Helium's empty bar shows no hint text */
+/* Centre the URL while not editing (Helium shows it centred) */
+#urlbar:not([focused]) .urlbar-input { text-align: center !important; }
+#urlbar:not([focused]) .urlbar-input-box { padding-inline-end: 28px !important; }
+/* No grow-on-focus jump */
+#urlbar[breakout][breakout-extend] {
+  --urlbar-height: var(--h-bar) !important;
+  margin-inline-start: 0 !important;
+  width: var(--urlbar-width) !important;
+  top: 0 !important;
+}
+#urlbar[breakout][breakout-extend] > .urlbar-input-container {
+  height: var(--h-bar) !important;
+  padding: 0 !important;
+}
+/* Small icons inside the bar */
+#urlbar-searchmode-switcher {
+  background: transparent !important;
+  border-radius: 6px !important;
+  padding-inline: 5px !important;
+  margin-inline: 3px 0 !important;
+}
+#urlbar-searchmode-switcher:hover { background: var(--h-hover) !important; }
+.searchmode-switcher-dropmarker, #identity-icon-label { display: none !important; }
+#identity-box > box, .urlbar-page-action, #tracking-protection-icon-container,
+#urlbar-label-box, #urlbar-search-mode-indicator { border-radius: 6px !important; }
+#identity-box > box { background: transparent !important; }
+/* Results list */
+.urlbarView-row > .urlbarView-row-inner { border-radius: 6px !important; }
+.urlbarView-row[selected] > .urlbarView-row-inner { background: var(--h-hover) !important; color: inherit !important; }
+.urlbarView-body-inner { border-top: 1px solid var(--h-content-border) !important; }
+.search-one-offs { border-top-color: var(--h-content-border) !important; }
+
+/* ---------- Tabs ---------- */
+#tabbrowser-tabs {
+  border-inline-start: none !important;
+  padding-inline: 0 !important;
+  margin-inline: 0 !important;
+  min-height: var(--h-bar) !important;
+}
+/* Not on closing tabs: Firefox shrinks them to 0 and only removes them when that finishes */
+#tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab[fadein]:not([pinned], [closing]) {
+  max-width: var(--h-tab-slot) !important;
+}
+#tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab {
+  padding: 0 2px !important;                    /* 4px gap between 197px backgrounds */
+  min-height: var(--h-bar) !important;
+  color: var(--h-fg2) !important;
+}
+.tabbrowser-tab[selected] { color: var(--h-fg) !important; }
+.tab-stack { position: relative; }
+.tab-background {
+  border-radius: var(--h-radius) !important;
+  margin-block: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+  background: transparent !important;
+}
+.tabbrowser-tab:hover:not([selected]) > .tab-stack > .tab-background {
+  background: var(--h-tab-hover) !important;
+}
+.tabbrowser-tab:is([selected], [multiselected]) > .tab-stack > .tab-background {
+  background: var(--h-field) !important;
+}
+#tabbrowser-tabs[orient="horizontal"] .tab-content { padding-inline: 6.5px 5px !important; }
+#tabbrowser-tabs[orient="horizontal"] .tab-icon-stack { margin-inline-end: 2px !important; }
+.tab-label { font-size: var(--h-tab-font) !important; }
+.tab-close-button {
+  width: 20px !important; height: 20px !important;
+  padding: 5px !important;
+  border-radius: 4px !important;
+  margin-inline-end: 0 !important;
+}
+.tabbrowser-tab:not(:hover, [selected]) .tab-close-button { display: none !important; }
+
+/* 1px divider between neighbouring unselected, unhovered tabs */
+#tabbrowser-tabs[orient="horizontal"] .tabbrowser-tab:not([selected], :hover) + .tabbrowser-tab:not([selected], :hover) > .tab-stack::before {
+  content: "";
+  position: absolute;
+  left: -2px;
+  top: 7px;
+  bottom: 7px;
+  width: 1px;
+  background: var(--h-divider);
+}
+
+/* No scroll arrows or edge shadows on the tab strip */
+#scrollbutton-up, #scrollbutton-down,
+#tabbrowser-arrowscrollbox::part(overflow-start-indicator),
+#tabbrowser-arrowscrollbox::part(overflow-end-indicator) { display: none !important; }
+
+/* ---------- Page area: 3px inset, 1px border, rounded like Helium ---------- */
+#browser, #tabbrowser-tabbox, #tabbrowser-tabpanels, #appcontent {
+  background: var(--h-frame) !important;
+}
+#tabbrowser-tabpanels, .browserContainer, .browserStack {
+  border: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+#tabbrowser-tabbox {
+  margin: 0 var(--h-pad) var(--h-pad) !important;
+  border: 1px solid var(--h-content-border) !important;
+  border-radius: var(--h-radius) !important;
+  overflow: clip !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+:root[sizemode="fullscreen"] #tabbrowser-tabbox,
+:root[inDOMFullscreen] #tabbrowser-tabbox { margin: 0 !important; border: none !important; border-radius: 0 !important; }
+
+/* ---------- Menus and popups ---------- */
+menupopup, panel {
+  --panel-background: var(--h-popup) !important;
+  --panel-color: var(--h-fg) !important;
+  --panel-border-color: var(--h-content-border) !important;
+  --panel-border-radius: var(--h-radius) !important;
+}
+menupopup menuitem, menupopup menu, .subviewbutton { border-radius: 6px !important; }
+menupopup :is(menuitem, menu)[_moz-menuactive] {
+  background-color: var(--h-hover) !important;
+  color: var(--h-fg) !important;
+}
+toolbarseparator, menuseparator { border-color: var(--h-content-border) !important; }
+
+findbar { background: var(--h-frame) !important; border-top: none !important; }
+.findbar-textbox { background: var(--h-field) !important; border: none !important; border-radius: 6px !important; }
+
+/* Helium has no ripple/slide animations on the toolbar */
+toolbarbutton, .tab-background { transition: none !important; }
+
+/* New-tab page tab gets a star icon instead of the Firefox logo, like Helium */
+.tab-icon-image[src^="chrome://branding/"] {
+  content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67' fill='%23e9ecf5'%3E%3Cpath d='m330.95-256.33 149.07-89 149.07 90.03-40.31-168.4L720-538.04l-172.96-14.87L480-711.87l-67.04 158.52L240-539.04l131.43 113.79-40.48 168.92ZM212.09-90.61l70.65-305.3L45.52-601.3l312.64-26.58L480-916.18l121.84 288.3 312.64 26.58-237.22 205.39 71.22 305.3L480-253.17 212.09-90.61ZM480-473.87Z'/%3E%3C/svg%3E") !important;
+}
+@media not (prefers-color-scheme: dark) {
+  .tab-icon-image[src^="chrome://branding/"] {
+    content: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67' fill='%233551d2'%3E%3Cpath d='m330.95-256.33 149.07-89 149.07 90.03-40.31-168.4L720-538.04l-172.96-14.87L480-711.87l-67.04 158.52L240-539.04l131.43 113.79-40.48 168.92ZM212.09-90.61l70.65-305.3L45.52-601.3l312.64-26.58L480-916.18l121.84 288.3 312.64 26.58-237.22 205.39 71.22 305.3L480-253.17 212.09-90.61ZM480-473.87Z'/%3E%3C/svg%3E") !important;
+  }
+}
+/* Firefox reserves empty space after you close tabs with the mouse and only
+   removes it when the mouse moves away. With the tab row hiding at one tab,
+   that never happens and the gap gets stuck. Helium has no such spacer. */
+.closing-tabs-spacer { width: 0 !important; min-width: 0 !important; }
+
+/* Firefox 159 "trust" icon: Helium's sliders on safe pages; warnings untouched */
+#trust-icon-container:not(.insecure, .breached) #trust-icon {
+  list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67' fill='%23444747'%3E%3Cpath d='M423.61-107v-238h73v83h353v73h-353v82h-73Zm-313.22-82v-73h260v73h-260Zm187-172.78v-82h-187v-72.44h187v-84h73v238.44h-73Zm126.22-82v-72.44h426v72.44h-426Zm166-171.22v-238h73v82h187v73h-187v83h-73Zm-479.22-83v-73h426v73h-426Z'/%3E%3C/svg%3E") !important;
+  animation: none !important;
+  opacity: 1 !important;
+}
+@media (prefers-color-scheme: dark) {
+  #trust-icon-container:not(.insecure, .breached) #trust-icon {
+    list-style-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67' fill='%23c6c6c6'%3E%3Cpath d='M423.61-107v-238h73v83h353v73h-353v82h-73Zm-313.22-82v-73h260v73h-260Zm187-172.78v-82h-187v-72.44h187v-84h73v238.44h-73Zm126.22-82v-72.44h426v72.44h-426Zm166-171.22v-238h73v82h187v73h-187v83h-73Zm-479.22-83v-73h426v73h-426Z'/%3E%3C/svg%3E") !important;
+  }
+}
+#trust-icon-container { border-radius: 6px !important; }
+
+/* Bookmarks bar (if shown): same colour as the frame, Helium-style buttons */
+#PersonalToolbar {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 var(--h-pad) var(--h-pad) calc(var(--h-pad) * 2) !important;
+  min-height: 28px !important;
+}
+#PersonalToolbar .toolbarbutton-1, #PersonalToolbar .bookmark-item {
+  border-radius: 6px !important;
+  padding: 4px 6px !important;
+  color: var(--h-fg2) !important;
+}
+#PersonalToolbar .bookmark-item:hover { background: var(--h-hover) !important; }
+
+/* ==========================================================================
+   From Latin Accent Plus: your Windows accent colour (follows the wallpaper
+   when Windows picks the accent automatically). Hover backgrounds stay
+   Helium-neutral; the accent colours icons and text on hover, and the focus ring.
+   ========================================================================== */
+:root {
+  --h-accent-raw: AccentColor;
+  /* Readable accent: lifted towards white in dark mode, deepened in light mode */
+  --h-accent: color-mix(in srgb, var(--h-accent-raw) 80%, black);
+  --h-on-accent: white;
+  --h-focus: var(--h-accent);
+  --toolbarbutton-icon-fill-attention: var(--h-accent) !important;
+}
+/* Text turns accent-coloured on hover */
+.tabbrowser-tab:hover .tab-label,
+menupopup :is(menuitem, menu)[_moz-menuactive],
+.subviewbutton:hover,
+.urlbarView-row:is([selected], :hover) .urlbarView-title,
+#PersonalToolbar .bookmark-item:hover .toolbarbutton-text {
+  color: var(--h-accent) !important;
+}
+/* Icons turn accent-coloured on hover */
+toolbar .toolbarbutton-1:not([disabled]):hover,
+#PanelUI-menu-button:hover,
+#urlbar-searchmode-switcher:hover,
+#trust-icon-container:hover,
+.tab-close-button:hover {
+  fill: var(--h-accent) !important;
+  color: var(--h-accent) !important;
+}
+#PersonalToolbar .bookmark-item:hover { color: var(--h-accent) !important; }
+#PersonalToolbar .bookmark-item:hover .toolbarbutton-icon { fill: var(--h-accent) !important; }
+/* Recolourable versions of the custom icons (+, ⋮, sliders): drawn as a mask
+   filled with the icon colour, so hover can turn them accent-coloured */
+:root {
+  --h-svg-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M440.39-440.39H185.87v-79.22h254.52V-774.7h79.22v255.09H774.7v79.22H519.61v254.52h-79.22v-254.52Z'/%3E%3C/svg%3E");
+  --h-svg-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M480.28-140.78q-22.54 0-38.52-15.97-15.98-15.97-15.98-38.39 0-21.89 15.93-38.27 15.93-16.37 38.29-16.37 22.83 0 38.52 16.44 15.7 16.45 15.7 38.52 0 22.08-15.7 38.06-15.7 15.98-38.24 15.98Zm0-285q-22.54 0-38.52-15.93-15.98-15.93-15.98-38.29 0-22.83 15.93-38.52 15.93-15.7 38.29-15.7 22.83 0 38.52 15.7 15.7 15.7 15.7 38.24 0 22.54-15.7 38.52-15.7 15.98-38.24 15.98Zm0-284.44q-22.54 0-38.52-16.14-15.98-16.14-15.98-38.8 0-22.67 15.93-38.65 15.93-15.97 38.29-15.97 22.83 0 38.52 16.12 15.7 16.12 15.7 38.78 0 22.67-15.7 38.66-15.7 16-38.24 16Z'/%3E%3C/svg%3E");
+  --h-svg-tune: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M423.61-107v-238h73v83h353v73h-353v82h-73Zm-313.22-82v-73h260v73h-260Zm187-172.78v-82h-187v-72.44h187v-84h73v238.44h-73Zm126.22-82v-72.44h426v72.44h-426Zm166-171.22v-238h73v82h187v73h-187v83h-73Zm-479.22-83v-73h426v73h-426Z'/%3E%3C/svg%3E");
+}
+#new-tab-button, #PanelUI-menu-button { list-style-image: none !important; }
+#new-tab-button > .toolbarbutton-icon,
+#PanelUI-menu-button > .toolbarbutton-badge-stack > .toolbarbutton-icon,
+#PanelUI-menu-button > .toolbarbutton-icon {
+  background-color: var(--h-icon) !important;
+  mask: var(--h-svg-plus) center / 16px 16px no-repeat !important;
+}
+#PanelUI-menu-button > .toolbarbutton-badge-stack > .toolbarbutton-icon,
+#PanelUI-menu-button > .toolbarbutton-icon { mask-image: var(--h-svg-dots) !important; }
+#new-tab-button:hover > .toolbarbutton-icon,
+#PanelUI-menu-button:hover .toolbarbutton-icon { background-color: var(--h-accent) !important; }
+/* hover background stays on the button itself, not the masked icon */
+#new-tab-button:hover, #PanelUI-menu-button:hover { background: transparent !important; }
+#new-tab-button:hover > .toolbarbutton-icon { box-shadow: none !important; }
+#nav-bar :is(#new-tab-button, #PanelUI-menu-button):hover { background-color: var(--h-hover) !important; border-radius: 50% !important; }
+
+#trust-icon-container:not(.insecure, .breached) #trust-icon {
+  list-style-image: none !important;
+  width: 16px !important; height: 16px !important;
+  background-color: var(--h-icon) !important;
+  mask: var(--h-svg-tune) center / 16px 16px no-repeat !important;
+}
+#trust-icon-container:not(.insecure, .breached):hover #trust-icon { background-color: var(--h-accent) !important; }
+/* ==========================================================================
+   From Latin Accent Plus: bookmarks bar revealed on hover.
+   Follows the Bookmarks Toolbar setting (right-click the toolbar):
+     Always Show      -> always visible
+     Only on New Tab  -> hidden, slides in while you hover the toolbar
+     Never Show       -> never visible
+   ========================================================================== */
+@media -moz-pref("browser.toolbars.bookmarks.visibility", "newtab") {
+  /* Only max-height and opacity animate (padding and min-height stay fixed,
+     so nothing jumps), and hiding waits 0.25s so a quick pass of the mouse
+     over the toolbar doesn't make the bar flicker. */
+  #navigator-toolbox > #PersonalToolbar {
+    display: flex !important;
+    visibility: visible !important;
+    box-sizing: border-box !important;
+    min-height: 0 !important;
+    height: 31px !important;
+    max-height: 0 !important;
+    padding-block: 0 var(--h-pad) !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+    transition: max-height .18s ease .25s, opacity .12s ease .25s !important;
+  }
+  #navigator-toolbox:hover > #PersonalToolbar,
+  #navigator-toolbox > #PersonalToolbar:focus-within,
+  #navigator-toolbox > #PersonalToolbar:has([open]) {
+    max-height: 31px !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    transition: max-height .18s ease, opacity .12s ease .05s !important;
+  }
+}
+
+/* ==========================================================================
+   From Latin Accent Plus: fullscreen / pointer-lock warning as a small pill
+   ========================================================================== */
+#fullscreen-warning.pointerlockfswarning,
+#pointerlock-warning.pointerlockfswarning {
+  box-sizing: border-box !important;
+  width: max-content !important;
+  max-width: min(720px, 92vw) !important;
+  min-height: 38px !important;
+  padding: 6px 8px 6px 14px !important;
+  gap: 8px !important;
+  align-items: center !important;
+  border: 1px solid var(--h-accent) !important;
+  border-radius: 999px !important;
+  background: var(--h-popup) !important;
+  color: var(--h-fg) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .28) !important;
+  font: message-box !important;
+  font-size: 13px !important;
+  line-height: 1.3 !important;
+}
+#fullscreen-warning.pointerlockfswarning { pointer-events: none !important; }
+#fullscreen-warning.pointerlockfswarning[onscreen],
+#pointerlock-warning.pointerlockfswarning[onscreen] { translate: 0 18px !important; }
+#fullscreen-warning.pointerlockfswarning[ontop],
+#pointerlock-warning.pointerlockfswarning[ontop] { translate: 0 8px !important; }
+#fullscreen-warning.pointerlockfswarning:is([data-identity="verifiedDomain"], [data-identity="unknownIdentity"])::before {
+  flex: 0 0 auto !important;
+  width: 16px !important; height: 16px !important; margin: 0 !important;
+  background-size: 16px 16px !important;
+  -moz-context-properties: fill !important;
+  fill: currentColor !important;
+  opacity: .86 !important;
+}
+:is(#fullscreen-warning, #pointerlock-warning) :is(.pointerlockfswarning-domain-text, .pointerlockfswarning-generic-text) {
+  margin: 0 !important; padding: 0 !important; min-width: 0 !important; max-width: 52vw !important;
+  overflow: hidden !important; white-space: nowrap !important; text-overflow: ellipsis !important;
+  color: var(--h-fg) !important;
+}
+#fullscreen-warning .pointerlockfswarning-domain { margin: 0 !important; font-weight: 600 !important; color: var(--h-fg) !important; }
+#fullscreen-warning .pointerlockfswarning-domain-text:not([hidden]) + .pointerlockfswarning-generic-text { display: none !important; }
+#fullscreen-exit-button {
+  pointer-events: auto !important;
+  flex: 0 0 auto !important;
+  width: 28px !important; height: 28px !important; min-width: 28px !important; min-height: 28px !important;
+  margin: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 999px !important;
+  appearance: none !important;
+  background: var(--h-hover) !important;
+  color: var(--h-fg) !important;
+  font-size: 0 !important; line-height: 0 !important;
+  display: flex !important; align-items: center !important; justify-content: center !important;
+  cursor: pointer !important;
+}
+#fullscreen-exit-button::before {
+  content: "" !important;
+  width: 14px !important; height: 14px !important;
+  background-color: currentColor !important;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M249-193.43 193.43-249l231-231-231-231L249-766.57l231 231 231-231L766.57-711l-231 231 231 231L711-193.43l-231-231-231 231Z'/%3E%3C/svg%3E") center / contain no-repeat !important;
+}
+#fullscreen-exit-button:hover { background: var(--h-accent) !important; color: var(--h-frame) !important; }
+#PanelUI-menu-button .toolbarbutton-icon { width: 16px !important; height: 16px !important; min-width: 16px !important; padding: 0 !important; }
+
+/* ==========================================================================
+   Address-bar dropdown, Helium-style: one dark panel, compact rows,
+   neutral highlight, URLs in your accent colour
+   ========================================================================== */
+/* Firefox 159 sets these on the results view and on each row, so they're
+   set on those elements too (a value on #urlbar alone would lose). */
+#urlbar, #urlbar .urlbarView, #urlbar .urlbarView-row {
+  --urlbarview-background-color-hover: var(--h-hover) !important;
+  --urlbarview-background-color-selected: var(--h-hover) !important;
+  --urlbarview-text-color-hover: var(--h-fg) !important;
+  --urlbarview-text-color-selected: var(--h-fg) !important;
+  --urlbarview-text-color-secondary: var(--h-fg2) !important;
+  --urlbarview-text-color-action: var(--h-fg2) !important;
+  --urlbarview-separator-color: var(--h-content-border) !important;
+  --urlbarview-row-border-radius: 6px !important;
+  --urlbarview-row-min-height: 32px !important;
+  --urlbarview-row-inner-min-height: 32px !important;
+  --urlbarview-row-padding-block: 0px !important;
+  --urlbarview-row-extra-padding-block: 0px !important;
+  --urlbarview-row-gutter: 2px !important;
+  --urlbarview-labeled-row-margin-top: 26px !important;
+  --urlbarview-labeled-row-label-top: -22px !important;
+  --urlbarview-icon-size: 16px !important;
+  --urlbarview-favicon-size: 16px !important;
+  --urlbarview-rich-suggestion-default-icon-size: 16px !important;
+  --urlbarview-rich-search-suggestion-icon-size: 16px !important;
+  --urlbarview-result-button-selected-background-color: var(--h-hover) !important;
+  --urlbarview-result-button-hover-background-color: var(--h-hover) !important;
+  --urlbarview-result-button-selected-color: var(--h-fg) !important;
+  --urlbarview-result-button-hover-color: var(--h-fg) !important;
+  --urlbarview-action-button-background-color: transparent !important;
+  --urlbarview-action-button-background-color-hover: var(--h-hover) !important;
+  --link-color: var(--h-accent) !important;
+  /* The results' background layer (.urlbarView-background) uses this colour */
+  --urlbar-background-color-focus: var(--h-popup) !important;
+  /* Firefox 159 grows the open bar outward, which pushes it past the top of
+     the window; Helium's stays put */
+  --urlbar-input-growth-open-block: 0px !important;
+  --urlbar-input-growth-open-inline: 0px !important;
+}
+/* The bar's own background layer paints the colour; the input row stays clear */
+#urlbar .urlbar-input-container { background-color: transparent !important; }
+#urlbar .urlbarView-background {
+  background-color: var(--h-popup) !important;
+  border-color: var(--h-content-border) !important;
+}
+
+/* The open bar: input on top, results below, all in the popup colour */
+#urlbar[open] .urlbar-background {
+  background-color: var(--h-popup) !important;
+  background-image: none !important;
+  outline: 1px solid var(--h-content-border) !important;
+  outline-offset: -1px !important;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, .35) !important;
+}
+#urlbar .urlbar-background::before { background: none !important; }
+#urlbar[open] .urlbar-input-container { background: transparent !important; }
+/* The results list is its own layer in Firefox 159, so it gets the colour itself */
+#urlbar .urlbarView {
+  background-color: var(--h-popup) !important;
+  background-image: none !important;
+  color: var(--h-fg) !important;
+  border-radius: 0 0 var(--h-radius) var(--h-radius) !important;
+}
+#urlbar :is(.urlbarView-body-outer, .urlbarView-body-inner, .urlbarView-results) {
+  background: transparent !important;
+}
+.urlbarView-body-inner { border-top: 1px solid var(--h-content-border) !important; }
+.urlbarView-results { padding-block: 4px !important; }
+
+/* Rows: one highlight on the whole row, nothing on its inner box */
+#urlbar .urlbarView-row {
+  min-height: 32px !important;
+  padding-block: 0 !important;
+  border-radius: 6px !important;
+  background: transparent !important;
+  color: var(--h-fg) !important;
+}
+#urlbar .urlbarView-row-inner {
+  min-height: 32px !important;
+  padding-block: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: inherit !important;
+}
+#urlbar .urlbarView-row:is([selected], :hover) {
+  background: var(--h-hover) !important;
+}
+.urlbarView-title { font-size: 13px !important; }
+.urlbarView-title strong, .urlbarView-title > strong { font-weight: 600 !important; }
+.urlbarView-url,
+.urlbarView-row[type] .urlbarView-url { color: var(--h-accent) !important; font-size: 12px !important; }
+.urlbarView-action, .urlbarView-title-separator, .urlbarView-secondary { color: var(--h-fg2) !important; }
+.urlbarView-favicon, .urlbarView-type-icon { fill: var(--h-fg2) !important; }
+.urlbarView-row:is([selected], :hover) .urlbarView-favicon { fill: var(--h-accent) !important; }
+/* Group labels ("Firefox Suggest" etc.) small and quiet */
+.urlbarView-row[label]::before {
+  color: var(--h-fg2) !important;
+  opacity: .8 !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+}
+/* Search-engine shortcut row at the bottom */
+.search-one-offs { border-top: 1px solid var(--h-content-border) !important; padding-block: 4px !important; }
+.searchbar-engine-one-off-item { border-radius: 6px !important; }
+.searchbar-engine-one-off-item:is(:hover, [selected]) { background: var(--h-hover) !important; }
+
+/* ==========================================================================
+   Remove Firefox 159 "Nova" violet: its accent becomes your Windows accent,
+   and menu / panel highlights use Helium's neutral grey (text goes accent)
+   ========================================================================== */
+:root, menupopup, panel {
+  --color-accent-primary: var(--h-accent) !important;
+  --color-accent-primary-hover: color-mix(in srgb, var(--h-accent) 85%, white) !important;
+  --color-accent-primary-active: color-mix(in srgb, var(--h-accent) 70%, white) !important;
+  --color-accent-primary-selected: var(--h-accent) !important;
+  --button-background-color-ghost-hover: var(--h-hover) !important;
+  --button-background-color-ghost-active: var(--h-hover) !important;
+  --button-background-color-ghost-selected: var(--h-hover) !important;
+  --button-background-color-menu-hover: var(--h-hover) !important;
+  --button-background-color-menu-active: var(--h-hover) !important;
+  --button-background-color-menu-selected: var(--h-hover) !important;
+  --button-border-color-ghost-hover: transparent !important;
+  --button-border-color-menu-hover: transparent !important;
+}
+.subviewbutton:not([disabled]):is(:hover, :focus-visible, [open]),
+.subviewbutton:not([disabled]):hover:active,
+menupopup :is(menuitem, menu):not([disabled])[_moz-menuactive] {
+  background-color: var(--h-hover) !important;
+  color: var(--h-accent) !important;
+  border-color: transparent !important;
+}
+.subviewbutton:not([disabled]):hover > .toolbarbutton-icon { fill: var(--h-accent) !important; }
+
+/* ==========================================================================
+   Small animations from Latin Accent Plus, toned down to Helium's style:
+   short, no bounce. Off when Windows "Animation effects" is turned off.
+   ========================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+  /* Tab switch: the page eases in with a tiny zoom */
+  @keyframes h-tab-in {
+    from { scale: .98; opacity: .85; }
+    to   { scale: 1;   opacity: 1; }
+  }
+  #tabbrowser-tabpanels > .deck-selected {
+    transform-origin: center;
+    animation: h-tab-in .15s ease-out;
+  }
+
+  /* Address-bar results fade in and slide down a little */
+  @keyframes h-drop-in {
+    from { opacity: 0; translate: 0 -4px; }
+    to   { opacity: 1; translate: 0 0; }
+  }
+  #urlbar[open] .urlbarView {
+    animation: h-drop-in .14s ease-out;
+  }
+
+  /* Tab close button fades in when you hover a tab */
+  @keyframes h-fade-in {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+  }
+  .tabbrowser-tab:hover:not([selected]) .tab-close-button {
+    animation: h-fade-in .12s ease-out;
+  }
+}
+
+/* ==========================================================================
+   Loading progress bar, copied from Helium (progress-bar.patch):
+   a 1.25px accent line along the bottom of the address bar with a soft
+   4px glow above it that pulses every 0.7s; fades out over 0.32s when
+   the page has loaded. Firefox doesn't expose the real percentage, so
+   the line eases towards 90% while loading and fills up on finish.
+   ========================================================================== */
+#urlbar .urlbar-background { overflow: hidden !important; }
+#urlbar .urlbar-background::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 5px;
+  width: 100%;
+  background:
+    linear-gradient(var(--h-accent), var(--h-accent)) bottom / 100% 1.25px no-repeat,
+    linear-gradient(to top, color-mix(in srgb, var(--h-accent) 45%, transparent), transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .32s ease-out;
+}
+:root:has(#tabbrowser-tabs .tabbrowser-tab[selected][busy]) #urlbar:not([open]) .urlbar-background::after {
+  opacity: 1;
+  transition: none;
+  animation:
+    h-progress 6s cubic-bezier(.1, .7, .3, 1) forwards,
+    h-progress-glow .7s ease-in-out infinite alternate;
+}
+@keyframes h-progress {
+  from { width: 5%; }
+  to   { width: 90%; }
+}
+@keyframes h-progress-glow {
+  from { filter: brightness(.85); }
+  to   { filter: brightness(1.25); }
+}
+
+/* ==========================================================================
+   Popups in Helium style: right-click menus, panels (downloads, extensions,
+   site info, app menu), permission prompts, notification bar, find bar,
+   tooltips. 8px corners, 1px border, popup colour, neutral highlight,
+   accent text on hover, accent primary buttons.
+   ========================================================================== */
+/* Right-click and dropdown menus */
+menupopup {
+  --panel-background: var(--h-popup) !important;
+  --panel-color: var(--h-fg) !important;
+  --panel-border-color: var(--h-content-border) !important;
+  --panel-border-radius: var(--h-radius) !important;
+  --panel-padding: 4px !important;
+  --panel-shadow: 0 8px 24px rgba(0, 0, 0, .35) !important;
+}
+menupopup > :is(menuitem, menu) {
+  min-height: 28px !important;
+  padding-block: 4px !important;
+  padding-inline: 8px !important;
+  border-radius: 6px !important;
+}
+menupopup > menuseparator {
+  border-top-color: var(--h-content-border) !important;
+  margin: 4px 6px !important;
+}
+menupopup :is(menuitem, menu)[disabled] { opacity: .45 !important; }
+
+/* Arrow panels: app menu, downloads, extensions, site info, permission prompts */
+panel[type="arrow"] {
+  --panel-background: var(--h-popup) !important;
+  --panel-border-color: var(--h-content-border) !important;
+  --panel-border-radius: var(--h-radius) !important;
+  --panel-shadow: 0 8px 24px rgba(0, 0, 0, .35) !important;
+  --arrowpanel-padding: 4px !important;
+}
+panel[type="arrow"]::part(content) {
+  border-radius: var(--h-radius) !important;
+  border: 1px solid var(--h-content-border) !important;
+}
+.panel-header { min-height: 36px !important; }
+.panel-header > h1 { font-size: 13px !important; font-weight: 600 !important; }
+toolbarseparator { border-top-color: var(--h-content-border) !important; }
+.subviewbutton {
+  min-height: 28px !important;
+  padding-block: 4px !important;
+  margin-inline: 4px !important;
+}
+
+/* Buttons inside panels and prompts */
+:is(panel, .popup-notification-panel, notification-message) button:not(.subviewbutton, .close-icon),
+.panel-footer > button,
+.popup-notification-button {
+  border-radius: 6px !important;
+  border: none !important;
+  min-height: 28px !important;
+  background-color: var(--h-hover) !important;
+  color: var(--h-fg) !important;
+}
+:is(panel, .popup-notification-panel, notification-message) button:not(.subviewbutton, .close-icon):hover,
+.panel-footer > button:hover,
+.popup-notification-button:hover {
+  color: var(--h-accent) !important;
+  background-color: color-mix(in srgb, var(--h-hover) 100%, var(--h-fg) 6%) !important;
+}
+:is(panel, notification-message) button:is(.primary, [default]),
+.panel-footer > button:is(.primary, [default]),
+.popup-notification-primary-button {
+  background-color: var(--h-accent) !important;
+  color: var(--h-on-accent) !important;
+}
+:is(panel, notification-message) button:is(.primary, [default]):hover,
+.panel-footer > button:is(.primary, [default]):hover,
+.popup-notification-primary-button:hover {
+  background-color: color-mix(in srgb, var(--h-accent) 85%, white) !important;
+  color: var(--h-on-accent) !important;
+}
+
+/* Downloads list */
+#downloadsListBox > richlistitem {
+  border-radius: 6px !important;
+  margin-inline: 4px !important;
+}
+#downloadsListBox > richlistitem:is(:hover, [selected]) {
+  background-color: var(--h-hover) !important;
+}
+#downloadsListBox > richlistitem:hover .downloadTarget { color: var(--h-accent) !important; }
+.downloadProgress::part(progress-bar), .downloadProgress > .progress-bar {
+  background-color: var(--h-accent) !important;
+  border-radius: 2px !important;
+}
+
+/* Notification bar (e.g. "Firefox prevented this site from…"): like
+   Helium's infobar, in the toolbar colour with a 1px edge */
+notification-message {
+  --message-bar-background-color: var(--h-frame) !important;
+  --message-bar-text-color: var(--h-fg) !important;
+  --message-bar-border-color: var(--h-content-border) !important;
+  --message-bar-icon-color: var(--h-accent) !important;
+  border-radius: var(--h-radius) !important;
+  margin: 0 var(--h-pad) var(--h-pad) !important;
+}
+
+/* Find bar: compact strip, 4px padding / 6px gaps like Helium's */
+findbar {
+  padding: 4px 6px !important;
+  gap: 6px !important;
+  border-top: 1px solid var(--h-content-border) !important;
+  color: var(--h-fg) !important;
+}
+findbar :is(.findbar-textbox, input[type="text"]) {
+  min-height: 26px !important;
+  padding-inline: 8px !important;
+  color: var(--h-fg) !important;
+}
+findbar :is(.findbar-textbox, input[type="text"]):focus {
+  outline: 1.5px solid var(--h-accent) !important;
+  outline-offset: -1.5px !important;
+}
+findbar :is(toolbarbutton, button, .findbar-button) {
+  border-radius: 6px !important;
+  color: var(--h-fg2) !important;
+}
+findbar :is(toolbarbutton, button, .findbar-button):hover {
+  background: var(--h-hover) !important;
+  color: var(--h-accent) !important;
+}
+findbar checkbox, findbar label { color: var(--h-fg2) !important; }
+
+/* Tooltips */
+tooltip {
+  appearance: none !important;
+  background-color: var(--h-popup) !important;
+  color: var(--h-fg) !important;
+  border: 1px solid var(--h-content-border) !important;
+  border-radius: 6px !important;
+  padding: 4px 8px !important;
+}
+
+
+/* ==========================================================================
+   Layouts, like Helium's Settings > Appearance > Layout. Picked in the
+   Compact Mode extension (github.com/rs4t/firefox-compact), which marks the
+   window with an invisible character:
+     (none)  Dynamic  - toolbar on top, tab row only with 2+ tabs (default)
+     \2061   Classic  - tab row always on top, toolbar below
+     \2062   Compact  - everything in one row
+     Vertical uses Firefox's own vertical tabs (Settings > General >
+     Browser layout); the theme styles them automatically.
+   #main-window is the root, repeated in selectors to win over the
+   Dynamic rules above.
+   ========================================================================== */
+
+/* ---------- Classic ---------- */
+#main-window[titlepreface*="\2061"] #navigator-toolbox #TabsToolbar {
+  order: 1 !important;
+  min-height: calc(var(--h-bar) + var(--h-pad)) !important;
+  max-height: none !important;
+  padding: var(--h-pad) calc(var(--h-caption-width) + 4px) 0 2.5px !important;
+}
+#main-window[titlepreface*="\2061"] #navigator-toolbox #TabsToolbar-customization-target {
+  visibility: visible !important;
+}
+#main-window[titlepreface*="\2061"] #navigator-toolbox #nav-bar {
+  order: 2 !important;
+  padding-inline-end: 5px !important;
+}
+
+/* ---------- Compact: [<- -> reload] [address bar] [tabs ...] [+ ext ⋮] [_ □ x] ----------
+   The toolbar stays a normal toolbar (so Firefox's overflow menu keeps
+   working); an empty stretch after the address bar is the "slot", and the
+   tab row is pinned into it with CSS anchor positioning. */
+#main-window[titlepreface*="\2062"] #navigator-toolbox #urlbar-container {
+  flex: 0 0 auto !important;
+  width: clamp(350px, 32vw, 560px) !important;   /* Helium's kPreferredCompactWidth = 350 */
+}
+#main-window[titlepreface*="\2062"] #navigator-toolbox #nav-bar-customization-target {
+  flex: 1 1 auto !important;
+}
+#main-window[titlepreface*="\2062"] #navigator-toolbox #vertical-spacer {
+  display: flex !important;
+  visibility: visible !important;
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  width: auto !important;
+  align-self: stretch !important;
+  anchor-name: --h-tab-slot;
+}
+#main-window[titlepreface*="\2062"] #navigator-toolbox #TabsToolbar {
+  position: absolute !important;
+  position-anchor: --h-tab-slot;
+  left: anchor(left) !important;
+  right: anchor(right) !important;
+  top: anchor(top) !important;
+  bottom: anchor(bottom) !important;
+  align-items: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  z-index: 1 !important;
+}
+/* The window buttons normally hang off the tab row; here they stay in the corner */
+#main-window[titlepreface*="\2062"] #TabsToolbar .titlebar-buttonbox-container {
+  position: fixed !important;
+  top: 0 !important;
+  right: 0 !important;
+}
+
+/* ---------- Vertical tabs (Firefox's own setting) ---------- */
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab {
+  padding-block: 1px !important;
+}
+#tabbrowser-tabs[orient="vertical"] .tabbrowser-tab:is([selected], [multiselected]) > .tab-stack > .tab-background {
+  background: var(--h-field) !important;
+}
+#sidebar-main, #sidebar-main > sidebar-main { background: var(--h-frame) !important; }
+/* Firefox's sidebar button expands and collapses the tab list */
+:root:has(#tabbrowser-tabs[orient="vertical"]) #sidebar-button { display: flex !important; }
+
+/* ==========================================================================
+   Frameless mode (Compact Mode extension: \2063 = tabs hidden, \2064 = URL
+   bar hidden). Like Helium: the page goes edge to edge, and the window
+   buttons stay with the toolbar.
+   ========================================================================== */
+#main-window[titlepreface*="\2063"] #tabbrowser-tabbox {
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+}
+/* Everything hidden: the toolbar floats in over the page in the frame colour */
+#main-window[titlepreface*="\2063\2064"] #navigator-toolbox {
+  background-color: var(--h-frame) !important;
+  background-image: none !important;
+  border-radius: 0 0 var(--h-radius) var(--h-radius) !important;
+}
+/* "Always show the top bar" (only the tab row hides): keep the window
+   buttons, which live in the tab row, visible */
+#main-window[titlepreface*="\2063"]:not([titlepreface*="\2064"]) #navigator-toolbox #TabsToolbar {
+  opacity: 1 !important;
+  overflow: visible !important;
+}
+#main-window[titlepreface*="\2063"]:not([titlepreface*="\2064"]) #navigator-toolbox:not(:hover, :focus-within, [movingtab], :has(#urlbar[open], [open="true"])) #TabsToolbar-customization-target {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+/* Classic with the tab row hidden: the toolbar makes room for the window buttons */
+#main-window[titlepreface*="\2061"][titlepreface*="\2063"]:not([titlepreface*="\2064"]) #navigator-toolbox #nav-bar {
+  padding-inline-end: calc(var(--h-caption-width) + 5px) !important;
+}
+#main-window[titlepreface*="\2061"][titlepreface*="\2063"]:not([titlepreface*="\2064"]) #navigator-toolbox:not(:hover, :focus-within, [movingtab], :has(#urlbar[open], [open="true"])) #TabsToolbar {
+  min-height: 0 !important;
+  max-height: 0 !important;
+  padding: 0 !important;
+}
+
+/* ==========================================================================
+   Firefox 159 ("Nova") menu and panel colours. Nova renamed the panel
+   colour to --panel-background-color (default rgb(66, 65, 77), a grey-violet)
+   and draws a violet-pink gradient under the account row of the menu.
+   Set on every popup element so Nova's own values can't win.
+   ========================================================================== */
+:root, menupopup, panel, panelview, panelmultiview, .panel-subview-body {
+  --panel-background-color: var(--h-popup) !important;
+  --panel-border-color: var(--h-content-border) !important;
+  --panel-separator-color: var(--h-content-border) !important;
+  --panel-separator-zap-gradient: linear-gradient(var(--h-content-border), var(--h-content-border)) !important;
+  --popup-background-color: var(--h-popup) !important;
+  --popup-border-color: var(--h-content-border) !important;
+}
+
+
+/* ==========================================================================
+   Toolbar icons and Helium's round hover.
+   The icons are Google's Material Symbols (Outlined, weight 600, Apache 2.0
+   licence), the family Chromium's and Helium's icons come from. They are
+   drawn as masks so they take the theme's icon colour and turn
+   accent-coloured on hover. Their viewBox is widened so each icon is drawn
+   at 90% of Material's own size, closer to Helium's.
+   ========================================================================== */
+:root {
+  --h-ico-back: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='m297.18-440.39 238.95 238.96L480-145.87 145.87-480 480-814.7l56.13 56.13-238.95 238.96H814.7v79.22H297.18Z'/%3E%3C/svg%3E");
+  --h-ico-forward: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M662.82-440.39H145.87v-79.22h516.95L423.87-758.57 480-814.7 814.7-480 480-145.87l-56.13-55.56 238.95-238.96Z'/%3E%3C/svg%3E");
+  --h-ico-reload: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M478.3-145.87q-138.65 0-236.39-97.74-97.74-97.74-97.74-236.25t97.74-236.68q97.74-98.16 236.39-98.16 88.4 0 155.45 35.76 67.04 35.76 115.86 98.9V-814.7h66.78v274.92H540.91V-606h165.74q-38.56-57.74-95.3-93.33-56.74-35.58-133.05-35.58-106.88 0-180.89 73.98-74.02 73.99-74.02 180.83 0 106.84 74.02 180.93 74.02 74.08 180.91 74.08 80.16 0 147.74-46.08 67.59-46.09 95.16-121.83H803q-29.56 110.65-119.67 178.89-90.1 68.24-205.03 68.24Z'/%3E%3C/svg%3E");
+  --h-ico-stop: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M249-193.43 193.43-249l231-231-231-231L249-766.57l231 231 231-231L766.57-711l-231 231 231 231L711-193.43l-231-231-231 231Z'/%3E%3C/svg%3E");
+  --h-ico-add: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M440.39-440.39H185.87v-79.22h254.52V-774.7h79.22v255.09H774.7v79.22H519.61v254.52h-79.22v-254.52Z'/%3E%3C/svg%3E");
+  --h-ico-dots: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M480.28-140.78q-22.54 0-38.52-15.97-15.98-15.97-15.98-38.39 0-21.89 15.93-38.27 15.93-16.37 38.29-16.37 22.83 0 38.52 16.44 15.7 16.45 15.7 38.52 0 22.08-15.7 38.06-15.7 15.98-38.24 15.98Zm0-285q-22.54 0-38.52-15.93-15.98-15.93-15.98-38.29 0-22.83 15.93-38.52 15.93-15.7 38.29-15.7 22.83 0 38.52 15.7 15.7 15.7 15.7 38.24 0 22.54-15.7 38.52-15.7 15.98-38.24 15.98Zm0-284.44q-22.54 0-38.52-16.14-15.98-16.14-15.98-38.8 0-22.67 15.93-38.65 15.93-15.97 38.29-15.97 22.83 0 38.52 16.12 15.7 16.12 15.7 38.78 0 22.67-15.7 38.66-15.7 16-38.24 16Z'/%3E%3C/svg%3E");
+  --h-ico-ext: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M184.52-185.09h550.39v-191.43l47.22-21.26q16.17-6.87 26.54-23.89 10.37-17.03 10.37-35.94 0-18.49-10.37-34.65-10.38-16.16-26.54-24.26l-47.22-21.83v-196.56H531.65l-10.13-60.61q-4.57-24.13-21.92-40.68-17.34-16.54-40.84-16.54-23.96 0-41.95 16.58-17.98 16.57-21.9 40.64l-10.66 60.61H186.09v99.26q52.17 20.56 88.71 69.65 36.55 49.08 36.55 108.85 0 65.37-36.55 116.26-36.54 50.89-90.28 62.92v92.88Zm1.96 79.22q-32.96 0-57.07-24.11t-24.11-58.06v-143.53q52.57-3 89.42-38.63 36.84-35.63 36.84-87.07 0-52.16-36.79-88.37-36.79-36.21-87.9-37v-150.88q0-34.52 23.18-57.85 23.17-23.33 57.99-23.33h130.35q9.46-48.31 48.79-82.78 39.34-34.48 90.82-34.48 53.96 0 93.77 34.44 39.8 34.43 46.86 82.82h134.33q34.13 0 57.93 23.33 23.81 23.33 23.81 57.85v145.3q37.43 19.7 60.78 52.89 23.35 33.2 23.35 78.12 0 45.89-23.35 80.29-23.35 34.4-60.78 50.89v137.99q0 33.95-23.81 58.06-23.8 24.11-57.93 24.11H186.48Zm316.09-351.56Z'/%3E%3C/svg%3E");
+  --h-ico-download: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M480-318.09 266.65-531.44l57.13-56 116.61 116.61V-814.7h79.22v343.87l116.61-116.61 57.13 56L480-318.09ZM225.09-145.87q-32.51 0-55.87-23.35-23.35-23.36-23.35-55.87v-143h79.22v143h509.82v-143h79.79v143q0 32.48-23.53 55.85-23.52 23.37-56.26 23.37H225.09Z'/%3E%3C/svg%3E");
+  --h-ico-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='m330.95-256.33 149.07-89 149.07 90.03-40.31-168.4L720-538.04l-172.96-14.87L480-711.87l-67.04 158.52L240-539.04l131.43 113.79-40.48 168.92ZM212.09-90.61l70.65-305.3L45.52-601.3l312.64-26.58L480-916.18l121.84 288.3 312.64 26.58-237.22 205.39 71.22 305.3L480-253.17 212.09-90.61ZM480-473.87Z'/%3E%3C/svg%3E");
+  --h-ico-star-on: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='m212.09-90.61 70.65-305.3L45.52-601.3 358.39-628 480-916.18 601.61-628l312.87 26.7-237.22 205.39 71.22 305.3L480-253.17 212.09-90.61Z'/%3E%3C/svg%3E");
+  --h-ico-tune: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M423.61-107v-238h73v83h353v73h-353v82h-73Zm-313.22-82v-73h260v73h-260Zm187-172.78v-82h-187v-72.44h187v-84h73v238.44h-73Zm126.22-82v-72.44h426v72.44h-426Zm166-171.22v-238h73v82h187v73h-187v83h-73Zm-479.22-83v-73h426v73h-426Z'/%3E%3C/svg%3E");
+  /* the +, menu and site-info icons defined earlier use the Material Symbols shapes too */
+  --h-svg-plus: var(--h-ico-add);
+  --h-svg-dots: var(--h-ico-dots);
+  --h-svg-tune: var(--h-ico-tune);
+}
+
+/* Round hover like Helium: a 28px circle on the button itself */
+#nav-bar .toolbarbutton-1 > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
+  background-color: transparent;
+  border-radius: 50% !important;
+}
+#nav-bar .toolbarbutton-1:not([disabled]):is(:hover, [open], [checked]) > :is(.toolbarbutton-icon, .toolbarbutton-badge-stack) {
+  background-color: transparent !important;
+}
+#nav-bar .toolbarbutton-1,
+#PanelUI-menu-button { border-radius: 50% !important; }
+#nav-bar .toolbarbutton-1:not([disabled]):is(:hover, [open]),
+#nav-bar #PanelUI-menu-button:is(:hover, [open]) {
+  background-color: var(--h-hover) !important;
+}
+#nav-bar .toolbarbutton-1:not([disabled]):active { background-color: color-mix(in srgb, var(--h-hover) 100%, var(--h-fg) 6%) !important; }
+/* Same circle for the star and site-info buttons inside the address bar */
+#star-button-box, #trust-icon-container, .urlbar-page-action { border-radius: 50% !important; }
+
+/* Icons */
+#back-button > .toolbarbutton-icon,
+#forward-button > .toolbarbutton-icon,
+#reload-button > .toolbarbutton-icon,
+#stop-button > .toolbarbutton-icon,
+#new-tab-button > .toolbarbutton-icon,
+#unified-extensions-button > .toolbarbutton-icon,
+#unified-extensions-button > .toolbarbutton-badge-stack > .toolbarbutton-icon {
+  list-style-image: none !important;
+  background-color: var(--h-icon) !important;
+  mask-position: center !important;
+  mask-size: 20px 20px !important;
+  mask-repeat: no-repeat !important;
+}
+#back-button > .toolbarbutton-icon      { mask-image: var(--h-ico-back) !important; }
+#forward-button > .toolbarbutton-icon   { mask-image: var(--h-ico-forward) !important; }
+#reload-button > .toolbarbutton-icon    { mask-image: var(--h-ico-reload) !important; }
+#stop-button > .toolbarbutton-icon      { mask-image: var(--h-ico-stop) !important; }
+#new-tab-button > .toolbarbutton-icon   { mask-image: var(--h-ico-add) !important; mask-size: 16px 16px !important; }
+#unified-extensions-button > .toolbarbutton-icon,
+#unified-extensions-button > .toolbarbutton-badge-stack > .toolbarbutton-icon { mask-image: var(--h-ico-ext) !important; }
+#PanelUI-menu-button > .toolbarbutton-badge-stack > .toolbarbutton-icon,
+#PanelUI-menu-button > .toolbarbutton-icon { mask-size: 20px 20px !important; }
+#downloads-button:not([animate], [attention]) #downloads-indicator-icon {
+  list-style-image: none !important;
+  background-color: var(--h-icon) !important;
+  mask: var(--h-ico-download) center / 20px 20px no-repeat !important;
+  width: 20px !important;
+  height: 20px !important;
+}
+/* Accent on hover */
+#nav-bar :is(#back-button, #forward-button, #reload-button, #stop-button, #new-tab-button, #unified-extensions-button):not([disabled]):hover > .toolbarbutton-icon,
+#nav-bar #unified-extensions-button:hover > .toolbarbutton-badge-stack > .toolbarbutton-icon,
+#nav-bar #PanelUI-menu-button:hover .toolbarbutton-icon,
+#downloads-button:not([animate], [attention]):hover #downloads-indicator-icon {
+  background-color: var(--h-accent) !important;
+}
+
+/* A finished download pulses the button once in your accent: it swells a
+   little and an accent ring fades out around it */
+@media (prefers-reduced-motion: no-preference) {
+  #downloads-button[notification="finish"] > .toolbarbutton-badge-stack {
+    border-radius: 50% !important;
+    animation: h-download-done 0.6s cubic-bezier(0.2, 0, 0, 1) !important;
+  }
+}
+@keyframes h-download-done {
+  0%   { transform: scale(1);    box-shadow: 0 0 0 0 color-mix(in srgb, var(--h-accent) 60%, transparent); }
+  35%  { transform: scale(1.15); }
+  100% { transform: scale(1);    box-shadow: 0 0 0 10px transparent; }
+}
+
+/* Small icon motions. Only the icon moves; the round hover stays put.
+   - A tab's icon fades and grows in where the loading spinner was.
+   - The reload arrow turns once when it comes back after a page loads
+     (Firefox shows the stop button while loading, then reload again).
+   - Back and forward nudge 2px in their direction on hover.
+   - The new-tab + turns a quarter on hover. */
+@media (prefers-reduced-motion: no-preference) {
+  .tab-icon-image { animation: h-icon-in 0.22s cubic-bezier(0.2, 0, 0, 1); }
+  #reload-button > .toolbarbutton-icon { animation: h-reload-turn 0.5s cubic-bezier(0.2, 0, 0, 1); }
+  :is(#back-button, #forward-button, #new-tab-button) > .toolbarbutton-icon {
+    transition: transform 0.15s cubic-bezier(0.2, 0, 0, 1) !important;
+  }
+  #back-button:not([disabled]):hover > .toolbarbutton-icon    { transform: translateX(-2px); }
+  #forward-button:not([disabled]):hover > .toolbarbutton-icon { transform: translateX(2px); }
+  #new-tab-button:hover > .toolbarbutton-icon                 { transform: rotate(90deg); }
+}
+@keyframes h-icon-in {
+  from { opacity: 0; transform: scale(0.6); }
+}
+@keyframes h-reload-turn {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Bookmark star in the address bar: outline, filled in your accent when bookmarked */
+#star-button {
+  list-style-image: none !important;
+  width: 20px !important;
+  height: 20px !important;
+  background-color: var(--h-icon) !important;
+  mask: var(--h-ico-star) center / 20px 20px no-repeat !important;
+}
+#star-button[starred] {
+  background-color: var(--h-accent) !important;
+  mask-image: var(--h-ico-star-on) !important;
+}
+#star-button-box:hover #star-button { background-color: var(--h-accent) !important; }
+#trust-icon-container:not(.insecure, .breached) #trust-icon { mask-size: 18px 18px !important; width: 18px !important; height: 18px !important; }
+/* the +, ⋮ buttons had square-ish corners from an earlier rule */
+#nav-bar :is(#new-tab-button, #PanelUI-menu-button) { border-radius: 50% !important; }
+#nav-bar #PanelUI-menu-button .toolbarbutton-icon { background-color: var(--h-icon) !important; }
+#nav-bar #PanelUI-menu-button:hover .toolbarbutton-icon { background-color: var(--h-accent) !important; }/* Every toolbar button is a 28x28 circle (some stretched to the 34px row) */
+#nav-bar :is(.toolbarbutton-1, #PanelUI-menu-button) {
+  height: 28px !important;
+  min-height: 28px !important;
+  max-height: 28px !important;
+  min-width: 28px !important;
+  align-self: center !important;
+}
+
+/* Site info: one lock button (Firefox 159's trust button), like a normal
+   address bar. Firefox's older site-info button opens the same panel, so it's
+   hidden; the site-permissions icon next to it stays. The lock is Material Symbols'. */
+:root { --h-ico-lock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M225.09-67q-32.68 0-55.95-23.27-23.27-23.27-23.27-55.95v-423.82q0-32.91 23.27-56.35 23.27-23.44 55.95-23.44h58.69v-83.56q0-82.44 57.17-140.18 57.16-57.73 139.02-57.73 81.86 0 139.05 57.73 57.2 57.74 57.2 140.18v83.56h58.69q32.91 0 56.35 23.44 23.44 23.44 23.44 56.35v423.82q0 32.68-23.44 55.95Q767.82-67 734.91-67H225.09Zm0-79.22h509.82v-423.82H225.09v423.82ZM534.5-303.16q22.5-22.03 22.5-52.97 0-30-22.67-54.5t-54.5-24.5q-31.83 0-54.33 24.5t-22.5 55q0 30.5 22.67 52.5t54.5 22q31.83 0 54.33-22.03ZM363-649.83h234v-83.43q0-49.96-33.79-84.11-33.8-34.15-82.96-34.15t-83.21 34.15Q363-783.22 363-733.26v83.43ZM225.09-146.22v-423.82 423.82Z'/%3E%3C/svg%3E"); }
+#identity-box > #identity-icon-box { display: none !important; }
+#trust-icon-container:not(.insecure, .breached) #trust-icon {
+  mask-image: var(--h-ico-lock) !important;
+  mask-size: 18px 18px !important;
+}
+
+/* Dark mode: brighter accent (70% your accent + 30% white), dark text on it */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --h-accent: color-mix(in srgb, var(--h-accent-raw) 70%, white);
+    --h-on-accent: #111313;
+  }
+}
+
+/* ==========================================================================
+   Icons in the ⋮ menu, like Helium's (Material Symbols, Apache 2.0 licence).
+   Each item's icon is a mask in --h-mi: grey, accent-coloured on hover.
+   ========================================================================== */
+#appMenu-create-profile-button { --h-mi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M737.91-418.09V-544.7H611.3v-66.78h126.61v-126.61h66.79v126.61h126.6v66.78H804.7v126.61h-66.79Zm-495.07-116.1Q197-580.03 197-652.36q0-72.34 45.84-118.29 45.84-45.96 118.18-45.96 72.33 0 118.57 45.96 46.24 45.95 46.24 118.29 0 72.33-46.24 118.17t-118.57 45.84q-72.34 0-118.18-45.84ZM27-138.52v-109.26q0-39.13 19.87-70.62 19.87-31.5 56.04-47.82 76.13-33.56 136.02-47.35 59.89-13.78 121.92-13.78 63.11 0 122.8 13.78 59.7 13.79 135.26 47.35 36.17 16.67 56.55 47.66 20.37 30.98 20.37 70.65v109.39H27Zm79.22-79.22h509.82v-27.78q0-15.66-9.04-29.87-9.04-14.22-24.11-21.07Q514.87-327.7 467-337.63q-47.87-9.93-106.15-9.93-57.15 0-105.81 9.93-48.65 9.93-116.58 41.15-15.24 6.84-23.74 21.07-8.5 14.22-8.5 29.89v27.78Zm316.02-373.92q23.8-24.09 23.8-61.1 0-37.02-23.78-60.83-23.79-23.8-60.8-23.8-37.02 0-61.13 23.82-24.11 23.83-24.11 60.85t24.09 61.09q24.09 24.06 61.11 24.06 37.01 0 60.82-24.09Zm-61.11-60.82Zm0 434.74Z'/%3E%3C/svg%3E"); }
+#appMenu-new-tab-button2 { --h-mi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M185.09-105.87q-32.51 0-55.87-23.35-23.35-23.36-23.35-55.87v-589.82q0-32.74 23.35-56.26 23.36-23.53 55.87-23.53h298.3v79.79h-298.3v589.82h589.82v-298.3h79.79v298.3q0 32.51-23.53 55.87-23.52 23.35-56.26 23.35H185.09Zm478.3-437.52v-120h-120v-71.31h120v-120h71.31v120h120v71.31h-120v120h-71.31Z'/%3E%3C/svg%3E"); }
+#appMenu-new-window-button2 { --h-mi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M145.09-145.87q-32.51 0-55.87-23.35-23.35-23.36-23.35-55.87v-509.82q0-32.74 23.35-56.26 23.36-23.53 55.87-23.53h669.82q32.74 0 56.26 23.53 23.53 23.52 23.53 56.26v509.82q0 32.51-23.53 55.87-23.52 23.35-56.26 23.35H145.09Zm0-79.22h669.82v-416.78H145.09v416.78Z'/%3E%3C/svg%3E"); }
+#appMenu-new-private-window-button2 { --h-mi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M312.57-221.35q-53.76 0-103.69-19.41-49.92-19.41-89.82-56.82-50.76-47.68-73.39-112.85Q23.04-475.61 23.04-545q0-85.35 43.09-139.22 43.09-53.87 124-54.43 15.7 0 30.17 2.78 14.48 2.78 28.61 7.78l232.22 87.31 231.65-87.31q14.13-5.28 28.92-7.92 14.78-2.64 29.87-2.64 80.34.56 122.87 54.43 42.52 53.87 42.52 139.22 0 68.77-22.92 134.26-22.91 65.48-73.1 113.48-39.9 37.09-89.79 56.5-49.89 19.41-103.72 19.41-59.78 0-106.63-26.89-46.84-26.89-54.76-31.98h-11.52q-9.61 6.79-55.13 32.83-45.53 26.04-106.82 26.04Zm.56-71.3q40.57 0 74.23-16.72 33.67-16.72 63.47-43.28h58.34q29.8 26.56 63.47 43.28 33.66 16.72 74.79 16.72 39.54 0 78.75-15.07 39.21-15.06 68.78-43.7 37.13-38.06 54.19-89.61 17.07-51.54 17.07-103.79 0-52.57-23.5-87.55-23.51-34.98-74.85-35.54-11.83 0-31.83 7.13L480-564.91l-256.04-95.87q-7.57-3-16.2-5.07-8.63-2.06-16.63-2.06-51.34 0-74.06 35.26t-22.72 87.7q0 53.08 16.28 103.99 16.28 50.92 55.41 90.05 29.65 29.13 67.81 43.69 38.15 14.57 79.28 14.57Zm47.87-80q40.46 0 63.69-18.29 23.22-18.29 23.22-51.06 0-51.59-67.16-98.75-67.17-47.16-141.75-47.16-40.2 0-63.27 18.44-23.08 18.44-23.08 51.47 0 51.83 66.76 98.59 66.76 46.76 141.59 46.76ZM355-435q-39 0-86-27.5T214-519q8-3 15-5t15-2q39 0 86.5 28t55.5 57q-8 3-15.5 4.5T355-435Zm244 63.35q74.58 0 141.75-47.26 67.16-47.26 67.16-99.09 0-33.05-22.74-51.98T721-588.91q-74.83 0-141.59 47.66T512.65-442q0 32.79 23.08 51.57 23.07 18.78 63.27 18.78Zm5-63.35q-8 0-14.5-1.5T575-441q9-29 55-56.5t86-27.5q8 0 15 1.5t15 4.5q-9 29-55.5 56.5T604-435Zm-124-45Z'/%3E%3C/svg%3E"); }
+#appMenu-history-button { --h-mi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M476.47-105.87q-155.82 0-263.89-109.41Q104.51-324.7 105.3-481h79.22q.65 122.91 84.87 209.41 84.23 86.5 207.04 86.5 124.18 0 211.05-87.48 86.87-87.49 86.87-212.33 0-121.84-87.52-205.93-87.51-84.08-210.4-84.08-63.47 0-119.58 27.32-56.11 27.33-98.41 73.24h93.13V-607H131.26v-218.74h66.22v99.78q53.69-59.87 125.76-94.3 72.06-34.44 153.19-34.44 77.83 0 146.37 29.42 68.55 29.41 120.16 79.89 51.62 50.49 81.11 118.03 29.5 67.53 29.5 145.36 0 77.83-29.5 146.36-29.49 68.54-81.11 119.53-51.61 50.98-120.16 80.61-68.54 29.63-146.33 29.63Zm125.7-207.74-154-152V-683h66.22v189l135.87 132.3-48.09 48.09Z'/%3E%3C/svg%3E"); }
+#appMenu-bookmarks-button { --h-mi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='m330.95-256.33 149.07-89 149.07 90.03-40.31-168.4L720-538.04l-172.96-14.87L480-711.87l-67.04 158.52L240-539.04l131.43 113.79-40.48 168.92ZM212.09-90.61l70.65-305.3L45.52-601.3l312.64-26.58L480-916.18l121.84 288.3 312.64 26.58-237.22 205.39 71.22 305.3L480-253.17 212.09-90.61ZM480-473.87Z'/%3E%3C/svg%3E"); }
+#appMenu-tab-groups-button { --h-mi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M274.7-195.48q-32.51 0-55.87-23.35-23.35-23.36-23.35-55.87v-549.82q0-32.74 23.35-56.26 23.36-23.53 55.87-23.53h549.82q32.74 0 56.26 23.53 23.53 23.52 23.53 56.26v549.82q0 32.51-23.53 55.87-23.52 23.35-56.26 23.35H274.7Zm0-79.22h549.82v-371.52H523.39v-178.3H274.7v549.82ZM135.48-55.69q-32.74 0-56.26-23.53-23.53-23.52-23.53-56.26v-629.04h79.79v629.04h629.04v79.79H135.48ZM274.7-824.52v549.82-549.82Z'/%3E%3C/svg%3E"); }
+#appMenu-downloads-button { --h-mi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M480-318.09 266.65-531.44l57.13-56 116.61 116.61V-814.7h79.22v343.87l116.61-116.61 57.13 56L480-318.09ZM225.09-145.87q-32.51 0-55.87-23.35-23.35-23.36-23.35-55.87v-143h79.22v143h509.82v-143h79.79v143q0 32.48-23.53 55.85-23.52 23.37-56.26 23.37H225.09Z'/%3E%3C/svg%3E"); }
+#appMenu-passwords-button { --h-mi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M227.76-427.76q-21.98-21.98-21.98-52.24t21.98-52.24q21.98-21.98 52.24-21.98t52.24 21.98q21.98 21.98 21.98 52.24t-21.98 52.24q-21.98 21.98-52.24 21.98t-52.24-21.98ZM280-227q-105.09 0-179.04-73.96Q27-374.91 27-480q0-105.09 73.96-179.04Q174.91-733 280-733q76.52 0 133.91 36.26t88.39 107.52h353.74L975.83-470 799.78-307.96l-88.56-65.13-87.44 63.44-77.26-61.13H502.3q-25 61.69-81.89 102.74Q363.52-227 280-227Zm0-73q59.7 0 108.98-39.91 49.28-39.92 62.15-103.31h121.35l51.74 43.31 88-63 82 60.87 78.21-68.26-45.91-46.48H451.13q-10.3-58.26-59.15-100.74Q343.13-660 280-660q-75 0-127.5 52.5T100-480q0 75 52.5 127.5T280-300Z'/%3E%3C/svg%3E"); }
+#appMenu-extensions-themes-button { --h-mi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M184.52-185.09h550.39v-191.43l47.22-21.26q16.17-6.87 26.54-23.89 10.37-17.03 10.37-35.94 0-18.49-10.37-34.65-10.38-16.16-26.54-24.26l-47.22-21.83v-196.56H531.65l-10.13-60.61q-4.57-24.13-21.92-40.68-17.34-16.54-40.84-16.54-23.96 0-41.95 16.58-17.98 16.57-21.9 40.64l-10.66 60.61H186.09v99.26q52.17 20.56 88.71 69.65 36.55 49.08 36.55 108.85 0 65.37-36.55 116.26-36.54 50.89-90.28 62.92v92.88Zm1.96 79.22q-32.96 0-57.07-24.11t-24.11-58.06v-143.53q52.57-3 89.42-38.63 36.84-35.63 36.84-87.07 0-52.16-36.79-88.37-36.79-36.21-87.9-37v-150.88q0-34.52 23.18-57.85 23.17-23.33 57.99-23.33h130.35q9.46-48.31 48.79-82.78 39.34-34.48 90.82-34.48 53.96 0 93.77 34.44 39.8 34.43 46.86 82.82h134.33q34.13 0 57.93 23.33 23.81 23.33 23.81 57.85v145.3q37.43 19.7 60.78 52.89 23.35 33.2 23.35 78.12 0 45.89-23.35 80.29-23.35 34.4-60.78 50.89v137.99q0 33.95-23.81 58.06-23.8 24.11-57.93 24.11H186.48Zm316.09-351.56Z'/%3E%3C/svg%3E"); }
+#appMenu-unified-extensions-button { --h-mi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M184.52-185.09h550.39v-191.43l47.22-21.26q16.17-6.87 26.54-23.89 10.37-17.03 10.37-35.94 0-18.49-10.37-34.65-10.38-16.16-26.54-24.26l-47.22-21.83v-196.56H531.65l-10.13-60.61q-4.57-24.13-21.92-40.68-17.34-16.54-40.84-16.54-23.96 0-41.95 16.58-17.98 16.57-21.9 40.64l-10.66 60.61H186.09v99.26q52.17 20.56 88.71 69.65 36.55 49.08 36.55 108.85 0 65.37-36.55 116.26-36.54 50.89-90.28 62.92v92.88Zm1.96 79.22q-32.96 0-57.07-24.11t-24.11-58.06v-143.53q52.57-3 89.42-38.63 36.84-35.63 36.84-87.07 0-52.16-36.79-88.37-36.79-36.21-87.9-37v-150.88q0-34.52 23.18-57.85 23.17-23.33 57.99-23.33h130.35q9.46-48.31 48.79-82.78 39.34-34.48 90.82-34.48 53.96 0 93.77 34.44 39.8 34.43 46.86 82.82h134.33q34.13 0 57.93 23.33 23.81 23.33 23.81 57.85v145.3q37.43 19.7 60.78 52.89 23.35 33.2 23.35 78.12 0 45.89-23.35 80.29-23.35 34.4-60.78 50.89v137.99q0 33.95-23.81 58.06-23.8 24.11-57.93 24.11H186.48Zm316.09-351.56Z'/%3E%3C/svg%3E"); }
+#appMenu-print-button2 { --h-mi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M652.91-662.7v-112.21H307.09v112.21h-79.22v-192H732.7v192h-79.79Zm-507.82 79.79h669.82-669.82Zm584.58 108q15.11 0 25.81-10.59 10.69-10.59 10.69-25.63 0-14.83-10.59-25.8-10.59-10.98-25.91-10.98-15.11 0-25.8 10.98-10.7 10.97-10.7 25.8t10.7 25.52q10.69 10.7 25.8 10.7Zm-76.76 300v-159.22H307.09v159.22h345.82Zm79.79 76.39H227.87v-185.61h-162V-542q0-50.48 34.29-85.59 34.29-35.11 84.71-35.11h590.26q50.82 0 85.19 35.11Q894.7-592.48 894.7-542v257.87h-162v185.61Zm82.21-265.39v-179.44q0-17.14-11.43-28.35-11.44-11.21-28.35-11.21H184.87q-16.51 0-28.15 11.81-11.63 11.81-11.63 29.1v178.09h82.78v-50H732.7v50h82.21Z'/%3E%3C/svg%3E"); }
+#appMenu-save-file-button2 { --h-mi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M176.61-100.78q-33.26 0-56.24-22.98Q97.39-146.74 97.39-180v-436.61q0-33.49 22.98-56.64 22.98-23.14 56.24-23.14h203.78v79.78H176.61V-180h606.78v-436.61H579.61v-79.78h203.78q33.49 0 56.64 23.14 23.15 23.15 23.15 56.64V-180q0 33.26-23.15 56.24-23.15 22.98-56.64 22.98H176.61ZM480-299.82 294.82-485l56.57-56.57 89 89.57v-508h79.22v508l89-89.57L665.18-485 480-299.82Z'/%3E%3C/svg%3E"); }
+#appMenu-translate-button { --h-mi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M459.17-65.87 645.3-565.09h108.4L939.26-65.87h-86.48l-38.21-98.91H582.3l-38.21 98.91h-84.92ZM155.22-182.91l-56.13-56.13 198.73-198.18q-54.95-57.52-90.58-112.58-35.63-55.07-51.94-105.11h89.31q12.61 36.21 39.82 75.95 27.22 39.74 70.53 84.61 44.87-48 82.17-114.39 37.3-66.39 52.61-126.17H23.04v-79.79h290v-80h79.79v80h290v79.79H575.48q-17.57 75.74-62.91 156.95-45.35 81.22-102.61 141.18l81.65 83.08-31.35 85.05-107.43-111.44-197.61 197.18Zm454.3-56.65h177.83l-88.92-236.7-88.91 236.7Z'/%3E%3C/svg%3E"); }
+#appMenu-find-button2 { --h-mi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M795.43-105.17 529.04-371q-29.43 24.3-69.15 37.96-39.72 13.65-85.28 13.65-111.96 0-189.78-77.83Q107-475.04 107-585q0-109.96 77.83-187.78 77.82-77.83 188.78-77.83 109.96 0 187.28 77.83 77.33 77.82 77.33 187.78 0 44.13-13.15 83.28-13.16 39.15-39.46 73.59L853-162.74l-57.57 57.57ZM373.61-398.61q77.61 0 131.5-54.39T559-585q0-77.61-53.89-132t-131.5-54.39q-78.04 0-132.72 54.39-54.67 54.39-54.67 132t54.67 132q54.68 54.39 132.72 54.39Z'/%3E%3C/svg%3E"); }
+#appMenu-settings-button { --h-mi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M375.56-65.87 355-196.39q-15.61-5.31-34.07-15.89-18.45-10.59-31.63-21.33l-121.95 56.26-106-187.17 111.39-81.26q-1.44-7.31-1.94-17.11-.5-9.81-.5-17.11 0-7.3.5-17.11.5-9.8 1.94-17.11L61.35-596.04l106-186.05 123.08 55.7q12.61-10.18 30.79-20.48 18.17-10.3 33.78-15.17l20.56-132.66h208.88L605-763.04q15.61 5.87 34.28 15.67 18.68 9.8 31.42 20.98l122.52-55.7 105.43 186.05-111.95 79.82q1.43 8.31 2.21 18.11.79 9.81.79 18.11 0 8.3-.79 17.61-.78 9.3-2.21 17.61l111.95 80.26-106 187.17-122.52-56.26q-13.17 10.74-30.85 21.55-17.67 10.8-34.28 15.67L584.44-65.87H375.56Zm64.96-79.22h78.39l14.57-111.43q33.56-8 63.91-25 30.35-17 54.35-42.7l106 46 34.91-64.65-92.87-67.87q4-17.56 6.78-34.63 2.79-17.06 2.79-34.63 0-17.57-2.29-34.63-2.28-17.07-7.28-34.63l93.44-67.87-35.48-64.65-105.44 46q-23-27.13-53.13-45.48-30.13-18.35-65.69-22.78l-14-110.87h-78.96l-13.43 110.87q-35.13 6.43-65.76 24.28-30.63 17.85-54.2 43.98l-104.87-46-35.48 64.65 92.31 67.3q-4 17.57-6.79 34.92-2.78 17.34-2.78 34.91 0 17.57 2.78 35.2 2.79 17.63 6.79 34.63l-92.31 67.3 35.48 64.65 104.87-46q24.57 25.13 55.2 42.7 30.63 17.56 64.76 25.56l13.43 110.87ZM478.87-350q54 0 92-38t38-92q0-54-38-92t-92-38q-54 0-92 38t-38 92q0 54 38 92t92 38ZM480-480Z'/%3E%3C/svg%3E"); }
+#appMenu-more-button2 { --h-mi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M480-396.61ZM65.87-145.87v-422.26q0-32.74 23.35-56.26 23.36-23.52 55.87-23.52h120.78v-87q0-32.74 23.35-56.26 23.36-23.53 55.87-23.53h269.82q32.74 0 56.26 23.53 23.53 23.52 23.53 56.26v87h120.21q32.74 0 56.26 23.52 23.53 23.52 23.53 56.26v422.26H65.87Zm250.52-212.26v60h-79.78v-60h-91.52v133.04h669.82v-133.04h-91.52v60h-79.22v-60H316.39Zm-171.3-210v133.04h91.52v-60h79.78v60h327.78v-60h79.22v60h91.52v-133.04H145.09Zm200-79.78h269.82v-87H345.09v87Z'/%3E%3C/svg%3E"); }
+#appMenu-help-button2 { --h-mi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M512.7-259.7q12.69-12.69 12.69-30.18 0-17.5-12.69-29.83-12.7-12.33-30.13-12.33-17.42 0-29.82 12.33-12.4 12.33-12.4 29.83 0 17.49 12.4 30.18 12.4 12.7 29.82 12.7 17.43 0 30.13-12.7ZM443.35-393h67.48q0-24.87 6.5-46.37 6.5-21.5 38.8-48.37 29.87-23.74 42.59-49.42 12.71-25.69 12.71-56.65 0-54.62-33.53-87.47-33.54-32.85-90.77-32.85-50.7 0-90.17 26.76-39.48 26.76-57.61 72.11l62.04 23.3q11.57-28.56 32.71-43.78 21.15-15.22 47.77-15.22 28.63 0 47.51 16.33 18.88 16.32 18.88 42.71 0 19.92-12.15 38.85-12.15 18.94-34.33 37.11-28.87 24.87-43.65 52.11-14.78 27.23-14.78 70.85Zm36.73 327.13q-85.47 0-161.01-32.39-75.53-32.4-131.97-88.84-56.44-56.44-88.84-131.89-32.39-75.46-32.39-160.93 0-86.47 32.39-162.01 32.4-75.53 88.75-131.5t131.85-88.62q75.5-32.65 161.01-32.65 86.52 0 162.12 32.61 75.61 32.6 131.53 88.5 55.93 55.89 88.55 131.45Q894.7-566.58 894.7-480q0 85.55-32.65 161.07-32.65 75.53-88.62 131.9-55.97 56.37-131.42 88.77-75.46 32.39-161.93 32.39Zm-.08-79.22q139.74 0 237.33-97.73 97.58-97.73 97.58-237.18 0-139.74-97.58-237.33-97.59-97.58-237.61-97.58-139.02 0-236.83 97.58-97.8 97.59-97.8 237.61 0 139.02 97.73 236.83 97.73 97.8 237.18 97.8ZM480-480Z'/%3E%3C/svg%3E"); }
+#appMenu-quit-button2 { --h-mi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-53.33 -1013.33 1066.67 1066.67'%3E%3Cpath d='M185.09-105.87q-32.51 0-55.87-23.35-23.35-23.36-23.35-55.87v-589.82q0-32.74 23.35-56.26 23.36-23.53 55.87-23.53h297.3v79.79h-297.3v589.82h297.3v79.22h-297.3Zm475.26-178.78-56.57-56 99.18-99.74H356.61v-79.22h344.35l-99.18-99.74 56.57-56L854.7-479 660.35-284.65Z'/%3E%3C/svg%3E"); }
+:is(#appMenu-create-profile-button, #appMenu-new-tab-button2, #appMenu-new-window-button2, #appMenu-new-private-window-button2, #appMenu-history-button, #appMenu-bookmarks-button, #appMenu-tab-groups-button, #appMenu-downloads-button, #appMenu-passwords-button, #appMenu-extensions-themes-button, #appMenu-unified-extensions-button, #appMenu-print-button2, #appMenu-save-file-button2, #appMenu-translate-button, #appMenu-find-button2, #appMenu-settings-button, #appMenu-more-button2, #appMenu-help-button2, #appMenu-quit-button2) > .toolbarbutton-icon {
+  display: flex !important;
+  width: 16px !important;
+  height: 16px !important;
+  min-width: 16px !important;
+  margin-inline-end: 10px !important;
+  list-style-image: none !important;
+  background-color: var(--h-fg2) !important;
+  mask: var(--h-mi) center / 16px 16px no-repeat !important;
+}
+:is(#appMenu-create-profile-button, #appMenu-new-tab-button2, #appMenu-new-window-button2, #appMenu-new-private-window-button2, #appMenu-history-button, #appMenu-bookmarks-button, #appMenu-tab-groups-button, #appMenu-downloads-button, #appMenu-passwords-button, #appMenu-extensions-themes-button, #appMenu-unified-extensions-button, #appMenu-print-button2, #appMenu-save-file-button2, #appMenu-translate-button, #appMenu-find-button2, #appMenu-settings-button, #appMenu-more-button2, #appMenu-help-button2, #appMenu-quit-button2):not([disabled]):hover > .toolbarbutton-icon {
+  background-color: var(--h-accent) !important;
+}
+:is(#appMenu-create-profile-button, #appMenu-new-tab-button2, #appMenu-new-window-button2, #appMenu-new-private-window-button2, #appMenu-history-button, #appMenu-bookmarks-button, #appMenu-tab-groups-button, #appMenu-downloads-button, #appMenu-passwords-button, #appMenu-extensions-themes-button, #appMenu-unified-extensions-button, #appMenu-print-button2, #appMenu-save-file-button2, #appMenu-translate-button, #appMenu-find-button2, #appMenu-settings-button, #appMenu-more-button2, #appMenu-help-button2, #appMenu-quit-button2)[disabled] > .toolbarbutton-icon { opacity: .45 !important; }
+
+/* ==========================================================================
+   Right-click menus: no "Send to Device" / "Send Link to Device", and no
+   Smart Window rows. ("Ask an AI Chatbot" is turned off in user.js, so
+   Firefox tidies the separators around it.)
+   ========================================================================== */
+#context-sendpagetodevice, #context-sep-sendpagetodevice,
+#context-sendlinktodevice, #context-sep-sendlinktodevice,
+#context-openlinksmartwindow, #context-create-aitab { display: none !important; }
+
+/* ==========================================================================
+   Extensions panel as a compact icon grid: always 4 columns of 44px
+   tiles, as many rows as needed. Hovering an icon shows Firefox's own tooltip with the name.
+   Right-click an icon for its menu (manage, pin, remove), which replaces
+   the hidden "..." buttons.
+   ========================================================================== */
+/* One grid for all of Firefox's lists in the panel (pinned, overflowed and
+   the rest): the lists themselves step aside with display: contents */
+#unified-extensions-view > .panel-subview-body {
+  display: grid !important;
+  grid-template-columns: repeat(4, 44px) !important;
+  grid-auto-rows: auto !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 8px !important;
+}
+/* The panel shrinks to the grid: 4 tiles + gaps + padding */
+#unified-extensions-view {
+  width: 232px !important;
+  min-width: 232px !important;
+  max-width: 232px !important;
+}
+#unified-extensions-view > .panel-subview-body > :is(#overflowed-extensions-list, #unified-extensions-area, .unified-extensions-list) {
+  display: contents !important;
+}
+/* Anything else in there (empty state, notices) spans the full width */
+#unified-extensions-view > .panel-subview-body > :not(#overflowed-extensions-list, #unified-extensions-area, .unified-extensions-list) {
+  grid-column: 1 / -1 !important;
+}
+#unified-extensions-panel .unified-extensions-item {
+  margin: 0 !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+#unified-extensions-panel .unified-extensions-item-row-wrapper { flex: none !important; }
+#unified-extensions-panel :is(.unified-extensions-item-menu-button, .unified-extensions-item-contents) {
+  display: none !important;
+}
+#unified-extensions-panel .unified-extensions-item :is(.unified-extensions-item-action-button, .webextension-browser-action) {
+  width: 44px !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  justify-content: center !important;
+  border-radius: 10px !important;
+}
+#unified-extensions-panel .unified-extensions-item :is(.unified-extensions-item-icon, .toolbarbutton-badge-stack) {
+  margin: 0 !important;
+}
+#unified-extensions-panel .unified-extensions-item-icon,
+#unified-extensions-panel .unified-extensions-item .toolbarbutton-badge-stack > .toolbarbutton-icon {
+  width: 24px !important;
+  height: 24px !important;
+}
+
+/* The toolbar's extensions / menu icon stayed blank while its panel was open */
+#nav-bar :is(#back-button, #forward-button, #reload-button, #stop-button, #new-tab-button, #unified-extensions-button):is([open], [checked]) > .toolbarbutton-icon,
+#nav-bar #unified-extensions-button:is([open], [checked]) > .toolbarbutton-badge-stack > .toolbarbutton-icon,
+#nav-bar #PanelUI-menu-button[open] .toolbarbutton-icon {
+  background-color: var(--h-accent) !important;
+}
