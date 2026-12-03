@@ -2,11 +2,19 @@
 
 Personal Firefox UI configuration based on [Argon](https://github.com/rs4t/argon-firefox) with permanent 1-line **Compact** mode (no add-on required) and a narrower address bar (`clamp(200px, 20vw, 560px)`).
 
-## Quick Install (Windows PowerShell)
+## Quick Install
 
+**Windows (PowerShell):**
 ```powershell
 irm https://raw.githubusercontent.com/hfkhoo1231/firefox-chrome/main/install.ps1 | iex
 ```
+
+**Linux / macOS (Bash):**
+```bash
+curl -fsSL https://raw.githubusercontent.com/hfkhoo1231/firefox-chrome/main/install.sh | bash
+```
+
+*(On Linux/macOS, if there is extra gap on the top-right around the window buttons, adjust `--h-caption-width` in `userChrome.css`.)*
 
 ## Manual Install
 
