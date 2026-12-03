@@ -8,8 +8,6 @@ Personal Firefox UI configuration based on [Argon](https://github.com/rs4t/argon
 irm https://raw.githubusercontent.com/hfkhoo1231/firefox-chrome/main/install.ps1 | iex
 ```
 
-*(Requires this repository to be public. For a private repo, clone it and run `.\install.ps1` locally.)*
-
 ## Manual Install
 
 1. Open `about:support` in Firefox → **Profile Folder** → **Open Folder**.
