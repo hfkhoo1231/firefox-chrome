@@ -36,6 +36,34 @@
 #main-window #navigator-toolbox #TabsToolbar-customization-target {
   visibility: visible !important;
 }
+#tabbrowser-tabs[hasadjacentnewtabbutton]:not([overflow]) #tabbrowser-arrowscrollbox:not([overflowing]) #tabs-newtab-button {
+  display: flex !important;
+}
+/* Match #tabs-newtab-button to Argon's #new-tab-button style */
+#tabs-newtab-button {
+  list-style-image: none !important;
+  padding: 0 !important;
+  margin: 0 2px !important;
+  width: var(--h-bar) !important;
+  height: var(--h-bar) !important;
+  border-radius: 50% !important;
+}
+#tabs-newtab-button > .toolbarbutton-icon {
+  width: var(--h-bar) !important;
+  height: var(--h-bar) !important;
+  padding: 6px !important;
+  background-color: var(--h-icon) !important;
+  mask: var(--h-ico-add) center / 16px 16px no-repeat !important;
+  box-shadow: none !important;
+}
+#tabs-newtab-button:hover,
+#TabsToolbar #new-tab-button:hover {
+  background-color: var(--h-hover) !important;
+  border-radius: 50% !important;
+}
+#tabs-newtab-button:hover > .toolbarbutton-icon {
+  background-color: var(--h-accent) !important;
+}
 #main-window #TabsToolbar .titlebar-buttonbox-container {
   position: fixed !important;
   top: 0 !important;
