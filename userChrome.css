@@ -98,3 +98,7 @@
     right: auto !important;
   }
 }
+
+#star-button-box {
+  display: none !important;
+}
